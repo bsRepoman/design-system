@@ -181,17 +181,20 @@ function AddDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
   const [vendor, setVendor] = React.useState<string | null>("Home Depot")
   const [sub, setSub] = React.useState<string | null>("Supplies/General")
   const [desc, setDesc] = React.useState<string | null>(null)
-  const [vendors, setVendors] = React.useState(VENDORS)
+  // An AI's suggestion drawn above Recent with `firstGroups` (UX Designer Decisions (86)).
+  const [vendors, setVendors] = React.useState<ComboboxOption[]>(
+    [{ value: "new:DJ S CLAM SHACK", label: "DJ S CLAM SHACK", group: "Suggested by AI", hint: "New" }, ...VENDORS])
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-[479px]:h-full max-[479px]:max-w-full max-[479px]:rounded-none sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Add expense</DialogTitle>
-          <DialogDescription>Combobox: vendor with “Add new”, subcategory in groups with recent, description as free text.</DialogDescription>
+          <DialogDescription>Combobox: vendor with an AI suggestion above Recent and “Add new”, subcategory in groups with recent, description as free text.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
           <div className="grid gap-1.5"><Label>Vendor</Label>
             <Combobox label="Vendor" options={vendors} value={vendor} onValueChange={setVendor} recent={["Home Depot", "Lowe's"]}
+                      firstGroups={["Suggested by AI"]}
                       onCreate={(q) => { setVendors((v) => [...v, { value: q, label: q }]); setVendor(q) }} />
           </div>
           <div className="grid gap-1.5"><Label>Subcategory</Label>

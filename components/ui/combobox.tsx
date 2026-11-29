@@ -42,6 +42,10 @@ type ComboboxProps = {
   /** Values to offer first, under `recentLabel`, while nothing is typed. */
   recent?: string[]
   recentLabel?: string
+  /** Option groups drawn above the recent section while nothing is typed, in this order
+   *  (an AI's suggestion, a name waiting to be added: UX Designer Decisions (86)). Typing
+   *  filters every group as usual. */
+  firstGroups?: string[]
   /** Shows an "Add …" row for what was typed; the app creates it and then sets the value. */
   onCreate?: (query: string) => void
   createLabel?: (query: string) => string
@@ -134,7 +138,7 @@ function match(_value: string, search: string, keywords?: string[]) {
 }
 
 function Picker({ label, options, value, onValueChange, searchPlaceholder = "Search…", recent = [],
-                  recentLabel = "Recent", onCreate, createLabel = (q) => `Add "${q}"`, freeText,
+                  recentLabel = "Recent", firstGroups = [], onCreate, createLabel = (q) => `Add "${q}"`, freeText,
                   emptyText = "Nothing matches.", onDone, phone, inputRef }:
   ComboboxProps & { onDone: () => void; phone?: boolean; inputRef: React.RefObject<HTMLInputElement | null> }) {
   const [query, setQuery] = React.useState("")
@@ -146,6 +150,14 @@ function Picker({ label, options, value, onValueChange, searchPlaceholder = "Sea
     for (const o of options) m.set(o.group ?? "", [...(m.get(o.group ?? "") ?? []), o])
     return [...m.entries()]
   }, [options])
+  // Groups named in firstGroups lead, in that order; the rest keep the options' order.
+  const lead = firstGroups.flatMap((g) => groups.filter(([n]) => n === g))
+  const rest = groups.filter(([g]) => !firstGroups.includes(g))
+  const group = ([g, os]: [string, ComboboxOption[]]) => (
+    <Command.Group key={g || "_"} heading={g || undefined}>
+      {os.map((o) => item(o, o.value))}
+    </Command.Group>
+  )
   const recents = recent.map((v) => byValue.get(v)).filter((o): o is ComboboxOption => !!o)
   const exact = options.some((o) => o.label.toLowerCase() === q.toLowerCase())
   const rowCls = cn("flex cursor-pointer items-center gap-2 rounded-md px-2 text-sm outline-none",
@@ -184,16 +196,13 @@ function Picker({ label, options, value, onValueChange, searchPlaceholder = "Sea
             </Command.Item>
           </Command.Group>
         )}
+        {lead.map(group)}
         {!q && recents.length > 0 && (
           <Command.Group heading={recentLabel}>
             {recents.map((o) => item(o, `recent:${o.value}`))}
           </Command.Group>
         )}
-        {groups.map(([g, os]) => (
-          <Command.Group key={g || "_"} heading={g || undefined}>
-            {os.map((o) => item(o, o.value))}
-          </Command.Group>
-        ))}
+        {rest.map(group)}
         {onCreate && q && !exact && (
           <Command.Item value={`create:${q}`} forceMount onSelect={() => { onCreate(q); onDone() }} className={rowCls}>
             <PlusIcon className="size-4 text-muted-foreground" />

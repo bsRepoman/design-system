@@ -207,6 +207,9 @@ function AddDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
           </div>
         </div>
         <DialogFooter>
+          {/* v0.5.6: a toast raised while a dialog stays open shows above it, Undo included
+              (the Expense System's Accept moves to the next expense with the editor open). */}
+          <Button variant="ghost" onClick={() => toast.success("Accepted “Mulch”", { undo: () => toast.info("Back in review: “Mulch”") })}>Accept, stay open</Button>
           <Button variant="outline" onClick={() => { onOpenChange(false); toast.info("Saved for review") }}>Save for later</Button>
           <Button onClick={() => { onOpenChange(false); toast.success(`Saved “${desc ?? vendor ?? "expense"}”`) }}>Save</Button>
         </DialogFooter>

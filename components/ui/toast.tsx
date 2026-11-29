@@ -147,7 +147,9 @@ function ToastProvider({ children }: { children?: React.ReactNode }) {
         <ToastPrimitive.Viewport
           data-slot="toast-viewport"
           className={cn(
-            "fixed z-50 outline-none",
+            // Above dialogs, sheets and popovers (all z-50), which portal in later and would
+            // otherwise cover a toast raised while one is open (v0.5.6).
+            "fixed z-[60] outline-none",
             isPhone
               ? "right-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] left-3"
               : "bottom-6 left-1/2 w-90 -translate-x-1/2"

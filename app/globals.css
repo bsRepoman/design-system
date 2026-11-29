@@ -39,6 +39,7 @@
   --color-border-strong: var(--border-strong);
   --color-positive: var(--positive);
   --color-info: var(--info);
+  --color-caution: var(--caution);
   --color-link: var(--link);
   --color-link-hover: var(--link-hover);
   --color-link-active: var(--link-active);
@@ -96,6 +97,12 @@
      dark card. */
   --positive: oklch(0.50 0.14 150);
   --info: oklch(0.50 0.16 258);
+  /* --caution, fixed like the two above: "the AI isn't sure" (UX Designer Decisions (74),
+     the Expense System's "AI - low confidence" tag, 2026-11-28). Orange, not yellow: the
+     standards rule yellow out for flags because it can't meet contrast. Never an error
+     colour (that is --destructive). Measured as 11px text on its own 14% tint: 4.75:1 on
+     white, 7.72:1 on the dark card. */
+  --caution: oklch(0.52 0.15 50);
   /* THE LINK FALLBACK. A link colour is SEMANTIC, so it never derives from
      --primary: --primary in this base theme is a near-black neutral and neutral
      is the DEFAULT accent, so a --primary-derived link would ship looking
@@ -149,6 +156,7 @@
   --border-strong: oklch(0.62 0 0);
   --positive: oklch(0.74 0.17 150);
   --info: oklch(0.72 0.16 258);
+  --caution: oklch(0.78 0.14 60);
   /* THE LINK FALLBACK -- see :root for why it is not --primary-derived. Each
      named accent below overrides it; a neutral accent falls back to this, and
      hue 258 is the blue accent's own hue so blue needs no override.

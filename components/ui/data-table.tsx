@@ -728,8 +728,10 @@ function PhoneRows<T>({ shown, groups, kept, rowKey, onRowClick, rowClassName, t
       {groups.map((g) => (
         <React.Fragment key={g.label ?? "all"}>
           {g.label && (
-            <div className="flex items-center justify-between border-y border-border bg-muted px-4 py-2
-                            text-xs font-semibold tracking-wider uppercase tabular-nums">
+            // The rows' type size, semibold and uppercase, as the desktop table's group rows and
+            // PBJ Chalet's month headers (UX Designer Decisions (93)); was text-xs.
+            <div className="flex items-center justify-between border-y border-border bg-muted px-4 py-2.5
+                            text-[15px] font-semibold tracking-wide uppercase tabular-nums">
               <span>{g.label}</span>
               {value && subOn(value.key) && <span>{total(g.rows)}</span>}
             </div>

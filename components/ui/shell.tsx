@@ -315,8 +315,9 @@ function PhoneFrame(props: ShellProps) {
   )
 }
 
-/** (54): the nav fills the screen on a phone. 52px rows, 18px labels, the close button where
- *  the menu button was, the footer items at the foot; choosing a surface closes it. */
+/** (54): the nav on a phone. 52px rows, 18px labels, the close button where the menu button
+ *  was, the footer items at the foot; choosing a surface closes it. (91): it stops 44px short of
+ *  the right edge, so the page shows there and a tap on that strip (the backdrop) closes it. */
 function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenChange }:
   ShellProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   const go = (k: string) => { onOpenChange(false); onNavigate(k) }
@@ -351,8 +352,8 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="left" showCloseButton={false}
-                    className="gap-0 bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-full data-[side=left]:max-w-none
-                               data-[side=left]:border-r-0 data-[side=left]:sm:max-w-none">
+                    className="gap-0 bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-[calc(100%-2.75rem)] data-[side=left]:max-w-none
+                               data-[side=left]:border-sidebar-border data-[side=left]:sm:max-w-none">
         <div className="flex items-center gap-2.5 border-b border-sidebar-border py-2 pr-2 pl-4">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             {brand.icon}

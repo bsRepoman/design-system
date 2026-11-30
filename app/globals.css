@@ -30,6 +30,8 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-nav-sheet: var(--nav-sheet);
+  --color-nav-sheet-accent: var(--nav-sheet-accent);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -134,6 +136,10 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  /* The phone nav's background and its current-page row (UX Designer Decisions (92)). In
+     light mode they are the sidebar's own; only dark mode lifts and tints them. */
+  --nav-sheet: var(--sidebar);
+  --nav-sheet-accent: var(--sidebar-accent);
 }
 
 .dark {
@@ -184,6 +190,11 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  /* (92): one step lighter than a card, so the phone nav separates from the page. Each
+     accent below adds a faint tint at the same lightness. Text 14.3:1 or better, muted
+     text 5.8:1 or better, under every accent. */
+  --nav-sheet: oklch(0.27 0 0);
+  --nav-sheet-accent: oklch(0.33 0 0);
 }
 
 @layer base {
@@ -233,7 +244,8 @@ html[data-preset="rhea"] {
   across a few hues. Surfaces (background/card/border/muted) stay neutral
   gray in every option — that's deliberate, not a limitation: it's the same
   pattern shadcn's own theme picker and most production dashboards use,
-  since fully-tinted backgrounds usually hurt legibility. Toggle with
+  since fully-tinted backgrounds usually hurt legibility. The one exception
+  is the phone nav's faint tint in dark mode (--nav-sheet, UX (92)). Toggle with
   [data-color] on <html>; see components/theme-lab.tsx.
 */
 /* Blue sets no --link triple deliberately: the :root/.dark fallback is already
@@ -256,6 +268,8 @@ html.dark[data-color="blue"] {
   --ring: oklch(0.6 0.15 258);
   --sidebar-primary: oklch(0.72 0.16 258);
   --sidebar-ring: oklch(0.6 0.15 258);
+  --nav-sheet: oklch(0.27 0.03 258);
+  --nav-sheet-accent: oklch(0.33 0.04 258);
 }
 
 html[data-color="green"] {
@@ -288,6 +302,8 @@ html.dark[data-color="green"] {
   --link: oklch(0.72 0.16 150);
   --link-hover: oklch(0.80 0.14 150);
   --link-active: oklch(0.86 0.11 150);
+  --nav-sheet: oklch(0.27 0.03 150);
+  --nav-sheet-accent: oklch(0.33 0.04 150);
 }
 
 html[data-color="violet"] {
@@ -318,6 +334,8 @@ html.dark[data-color="violet"] {
   --link: oklch(0.72 0.16 300);
   --link-hover: oklch(0.80 0.11 300);
   --link-active: oklch(0.86 0.08 300);
+  --nav-sheet: oklch(0.27 0.03 300);
+  --nav-sheet-accent: oklch(0.33 0.04 300);
 }
 
 html[data-color="rose"] {

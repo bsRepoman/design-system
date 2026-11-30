@@ -38,7 +38,7 @@ export const APPEARANCE_COPY = {
   themeLabel: "Theme",
   accentLabel: "Accent",
   footnote:
-    "Surfaces stay neutral grey under every accent — that is the design system's choice, not a limitation. A tinted background costs legibility on a page this dense.",
+    "Surfaces stay neutral grey under every accent, apart from a faint tint on the phone menu. A tinted background costs legibility on a page this dense.",
 } as const
 
 export interface ThemeOptions {

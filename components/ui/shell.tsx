@@ -316,8 +316,9 @@ function PhoneFrame(props: ShellProps) {
 }
 
 /** (54): the nav on a phone. 52px rows, 18px labels, the close button where the menu button
- *  was, the footer items at the foot; choosing a surface closes it. (91): it stops 44px short of
- *  the right edge, so the page shows there and a tap on that strip (the backdrop) closes it. */
+ *  was, the footer items at the foot; choosing a surface closes it. (91), (92): it stops 72px
+ *  short of the right edge, so the page shows there and a tap on that strip (the backdrop)
+ *  closes it; its background is --nav-sheet, lifted and faintly tinted by the accent in dark. */
 function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenChange }:
   ShellProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   const go = (k: string) => { onOpenChange(false); onNavigate(k) }
@@ -327,7 +328,7 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
               onClick={() => go(i.key)}
               className={cn("flex h-13 w-full items-center gap-3.5 rounded-lg px-3.5 text-left text-lg",
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                            i.key === active ? "bg-sidebar-accent font-semibold" : "hover:bg-sidebar-accent/60",
+                            i.key === active ? "bg-nav-sheet-accent font-semibold" : "hover:bg-nav-sheet-accent/60",
                             i.soon && "text-muted-foreground")}>
         <i.icon className="size-[22px] shrink-0" strokeWidth={1.75} />
         <span className="flex-1">{i.label}</span>
@@ -340,7 +341,7 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
               <button type="button" aria-current={c.key === active ? "page" : undefined} onClick={() => go(c.key)}
                       className={cn("flex h-11 w-full items-center rounded-lg pr-3.5 pl-[3.25rem] text-left text-base",
                                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                                    c.key === active ? "bg-sidebar-accent font-semibold" : "text-muted-foreground hover:bg-sidebar-accent/60")}>
+                                    c.key === active ? "bg-nav-sheet-accent font-semibold" : "text-muted-foreground hover:bg-nav-sheet-accent/60")}>
                 <span className="truncate">{c.label}</span>
               </button>
             </li>
@@ -352,7 +353,7 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="left" showCloseButton={false}
-                    className="gap-0 bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-[calc(100%-2.75rem)] data-[side=left]:max-w-none
+                    className="gap-0 bg-nav-sheet p-0 text-sidebar-foreground data-[side=left]:w-[calc(100%-4.5rem)] data-[side=left]:max-w-none
                                data-[side=left]:border-sidebar-border data-[side=left]:sm:max-w-none">
         <div className="flex items-center gap-2.5 border-b border-sidebar-border py-2 pr-2 pl-4">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">

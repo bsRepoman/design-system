@@ -241,7 +241,7 @@ export default function ReleaseShowcase() {
       title={long ? "Maintenance log" : titles[active]}
       period={<Button variant="outline" className="h-9 gap-1 px-2 text-[15px] font-semibold">2026<ChevronDownIcon className="text-muted-foreground" /></Button>}
       headerRight={<><Button variant="outline" size="sm" onClick={() => setLong((l) => !l)}>{long ? "Short title" : "Long title (55)"}</Button><ThemeToggle /></>}
-      headerAction={active === "spending" ? { label: "Upload statement", icon: UploadIcon, onClick: () => {} } : undefined}
+      headerAction={active === "spending" ? { label: "Upload statement", icon: UploadIcon, onClick: () => {}, outlined: true } : undefined}
       primaryAction={{ label: "Add receipt", icon: CameraIcon, onClick: () => setAdding(true) }}
       // v0.5.1: a saved view names the phone header itself, and pins its actions to the bottom.
       phoneTitle={active === "view:supplies"

@@ -23,9 +23,9 @@ import { cn } from "@/lib/utils"
  * period control, page chrome, the primary action and the reserved notification bell.
  *
  * Below 480px the bar IS the page header: a 44px menu button, the title at 22px, at most one
- * period control, at most one `headerAction` as a 44px icon button, and the bell. Anything
- * else (`headerRight`) moves to the page's first line, and so does the period when the row
- * can't fit (55). The nav opens full screen (54), and the `primaryAction` floats bottom
+ * period control, at most one `headerAction` as a 44px icon button (ghost, or `outlined`), and
+ * the bell. Anything else (`headerRight`) moves to the page's first line, and so does the
+ * period when the row can't fit (55). The nav opens full screen (54), and the `primaryAction` floats bottom
  * right (48). A page drops its own card title there; `useShellPhone()` tells it when.
  */
 type ShellNavItem = {
@@ -44,7 +44,14 @@ type ShellNavItem = {
  *  phone has no hover, so a page offers delete in its own footer there. */
 type ShellNavChild = { key: string; label: string; onDelete?: () => void }
 
-type ShellAction = { label: string; icon: React.ElementType; onClick: () => void }
+type ShellAction = {
+  label: string
+  icon: React.ElementType
+  onClick: () => void
+  /** Phone header only: draw the 44px icon button with a border and fill, so a creating
+   *  action reads as a button beside the bell (UX Designer Decisions (90)). Ghost when unset. */
+  outlined?: boolean
+}
 
 type ShellProps = {
   brand: { icon: React.ReactNode; name: string; sub?: string; navKey?: string }
@@ -268,8 +275,8 @@ function PhoneFrame(props: ShellProps) {
           {period && !periodDrops && <span ref={periodBox} className="ml-1.5 shrink-0">{period}</span>}
           <span ref={spacer} className="min-w-0 flex-1" />
           {headerAction && (
-            <Button variant="ghost" size="icon" aria-label={headerAction.label} onClick={headerAction.onClick}
-                    className="size-11 shrink-0 [&_svg:not([class*='size-'])]:size-[22px]">
+            <Button variant={headerAction.outlined ? "outline" : "ghost"} size="icon" aria-label={headerAction.label}
+                    onClick={headerAction.onClick} className="size-11 shrink-0 [&_svg:not([class*='size-'])]:size-[22px]">
               <headerAction.icon />
             </Button>
           )}

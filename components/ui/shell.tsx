@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils"
  * Below 480px the bar IS the page header: a 44px menu button, the title at 22px, at most one
  * period control, at most one `headerAction` as a 44px icon button (ghost, or `outlined`), and
  * the bell. Anything else (`headerRight`) moves to the page's first line, and so does the
- * period when the row can't fit (55). The nav opens full screen (54), and the `primaryAction` floats bottom
+ * period when the row can't fit (55). The nav opens over the page, leaving a 72px strip (54, 91, 92), and the `primaryAction` floats bottom
  * right (48). A page drops its own card title there; `useShellPhone()` tells it when.
  */
 type ShellNavItem = {
@@ -38,7 +38,30 @@ type ShellNavItem = {
   /** Entries nested under this one, such as a page's saved views (UX Designer Decisions
    *  (71)). Each is its own `key` for `active` and `onNavigate`. */
   children?: ShellNavChild[]
+  /** A count on the icon's top-right corner, such as expenses waiting for review (UX
+   *  Designer Decisions (94)). Hidden at 0 or unset; "99+" above 99. */
+  badge?: number
 }
+
+/** The item's icon with its `badge`, if any. Screen readers get the count after the label. */
+function NavIcon({ item, phone }: { item: ShellNavItem; phone?: boolean }) {
+  const n = item.badge ?? 0
+  return (
+    <span className="relative inline-flex shrink-0">
+      {phone ? <item.icon className="size-[22px]" strokeWidth={1.75} /> : <item.icon />}
+      {n > 0 && (
+        <span aria-hidden
+              className={cn("absolute flex items-center justify-center rounded-full bg-primary font-semibold leading-none",
+                            "text-primary-foreground tabular-nums ring-2",
+                            phone ? "ring-nav-sheet -top-2 -right-2.5 h-[18px] min-w-[18px] px-1 text-[11px]"
+                                  : "ring-sidebar -top-1.5 -right-1.5 h-4 min-w-4 px-1 text-[10px]")}>
+          {n > 99 ? "99+" : n}
+        </span>
+      )}
+    </span>
+  )
+}
+const badgeText = (i: ShellNavItem) => (i.badge ?? 0) > 0 ? <span className="sr-only"> ({i.badge})</span> : null
 
 /** A nested nav entry. `onDelete` adds a bin that appears on hover, on a desktop only: a
  *  phone has no hover, so a page offers delete in its own footer there. */
@@ -114,8 +137,8 @@ function DesktopNav({ brand, nav, footer = [], active, onNavigate }: ShellProps)
                          tooltip={i.label}
                          aria-disabled={i.soon || undefined}
                          onClick={i.soon ? undefined : () => go(i.key)}>
-        <i.icon />
-        <span>{i.label}</span>
+        <NavIcon item={i} />
+        <span>{i.label}{badgeText(i)}</span>
       </SidebarMenuButton>
       {i.soon && (
         <SidebarMenuBadge className="text-[10px] tracking-wide text-muted-foreground uppercase">soon</SidebarMenuBadge>
@@ -330,8 +353,8 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             i.key === active ? "bg-nav-sheet-accent font-semibold" : "hover:bg-nav-sheet-accent/60",
                             i.soon && "text-muted-foreground")}>
-        <i.icon className="size-[22px] shrink-0" strokeWidth={1.75} />
-        <span className="flex-1">{i.label}</span>
+        <NavIcon item={i} phone />
+        <span className="flex-1">{i.label}{badgeText(i)}</span>
         {i.soon && <span className="text-[11px] tracking-wider text-muted-foreground uppercase">soon</span>}
       </button>
       {i.children && i.children.length > 0 && (
@@ -360,7 +383,7 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
             {brand.icon}
           </span>
           <div className="min-w-0 flex-1 leading-tight">
-            <SheetTitle className="truncate text-[17px] font-semibold">{brand.name}</SheetTitle>
+            <SheetTitle className="truncate text-[22px] font-semibold">{brand.name}</SheetTitle>
             {brand.sub && <div className="truncate text-[13px] text-muted-foreground">{brand.sub}</div>}
           </div>
           <Button variant="ghost" size="icon" aria-label="Close navigation" onClick={() => onOpenChange(false)}

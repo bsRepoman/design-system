@@ -231,7 +231,7 @@ export default function ReleaseShowcase() {
           { key: "view:default", label: "Default view" },
           { key: "view:supplies", label: "Supplies by category", onDelete: () => toast.success("Deleted “Supplies by category”") },
         ] },
-        { key: "spending", label: "Spending", icon: ChartColumnIcon },
+        { key: "spending", label: "Spending", icon: ChartColumnIcon, badge: 2 },
         { key: "recurring", label: "Recurring", icon: RepeatIcon },
         { key: "lists", label: "Lists", icon: TagsIcon, soon: true },
       ]}

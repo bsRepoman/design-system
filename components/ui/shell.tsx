@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils"
  * Desktop: the collapsible Sidebar, and a 56px top bar with the page title, an optional
  * period control, page chrome, the primary action and the reserved notification bell.
  *
- * Below 480px the bar IS the page header: a 44px menu button, the title at 22px, at most one
+ * Below 480px the bar IS the page header: a 44px menu button, the title at 24px, at most one
  * period control, at most one `headerAction` as a 44px icon button (ghost, or `outlined`), and
  * the bell. Anything else (`headerRight`) moves to the page's first line, and so does the
  * period when the row can't fit (55). The nav opens over the page, leaving a 72px strip (54, 91, 92), and the `primaryAction` floats bottom
@@ -96,7 +96,7 @@ type ShellProps = {
   primaryAction?: ShellAction
   /** Phone only: shown in the header in place of `title`, for a page whose title is itself a
    *  control (a saved view renamed in place, UX Designer Decisions (71)). Keep it one line at
-   *  the header's 22px; `title` still names the page everywhere else. */
+   *  the header's 24px; `title` still names the page everywhere else. */
   phoneTitle?: React.ReactNode
   /** Phone only: a bar pinned to the bottom of the screen for the page's own actions (a saved
    *  view's bin, Revert and Save, (71)). The floating primary action sits above it and the
@@ -294,7 +294,7 @@ function PhoneFrame(props: ShellProps) {
           </Button>
           {phoneTitle
             ? <div className="ml-0.5 flex min-w-0 shrink items-center">{phoneTitle}</div>
-            : <h1 className="ml-0.5 shrink-0 text-[22px] leading-none font-semibold tracking-tight whitespace-nowrap">{title}</h1>}
+            : <h1 className="ml-0.5 shrink-0 text-2xl leading-none font-semibold tracking-tight whitespace-nowrap">{title}</h1>}
           {period && !periodDrops && <span ref={periodBox} className="ml-1.5 shrink-0">{period}</span>}
           <span ref={spacer} className="min-w-0 flex-1" />
           {headerAction && (
@@ -341,7 +341,8 @@ function PhoneFrame(props: ShellProps) {
 /** (54): the nav on a phone. 52px rows, 18px labels, the close button where the menu button
  *  was, the footer items at the foot; choosing a surface closes it. (91), (92): it stops 72px
  *  short of the right edge, so the page shows there and a tap on that strip (the backdrop)
- *  closes it; its background is --nav-sheet, lifted and faintly tinted by the accent in dark. */
+ *  closes it; its background is --nav-sheet, lifted and faintly tinted by the accent in dark; in light it
+ *  stays white and only the current page takes the accent tint (98). */
 function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenChange }:
   ShellProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   const go = (k: string) => { onOpenChange(false); onNavigate(k) }
@@ -383,7 +384,7 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
             {brand.icon}
           </span>
           <div className="min-w-0 flex-1 leading-tight">
-            <SheetTitle className="truncate text-[22px] font-semibold">{brand.name}</SheetTitle>
+            <SheetTitle className="truncate text-2xl font-semibold">{brand.name}</SheetTitle>
             {brand.sub && <div className="truncate text-[13px] text-muted-foreground">{brand.sub}</div>}
           </div>
           <Button variant="ghost" size="icon" aria-label="Close navigation" onClick={() => onOpenChange(false)}

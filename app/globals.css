@@ -70,7 +70,9 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
+  /* Light page and dialogs a step down from white so white fields read as fields (UX (98),
+     L1 neutral). Cards and menus stay white. */
+  --background: oklch(0.975 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -85,7 +87,7 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
+  --border: oklch(0.89 0 0);
   /* For a control identified by its border alone. --border stays decorative;
      anything that is the sole boundary of an interactive element uses this,
      which clears 3:1 on both grounds (light 3.64:1, dark 5.44:1). */
@@ -116,7 +118,7 @@
   --link: oklch(0.50 0.16 258);
   --link-hover: oklch(0.42 0.17 258);
   --link-active: oklch(0.36 0.16 258);
-  --input: oklch(0.922 0 0);
+  --input: oklch(0.89 0 0);
   /* WCAG 2.2 wants 3:1 for a focus indicator; 0.708 measured 2.59:1. */
   --ring: oklch(0.62 0 0);
   /* Chart series are non-text elements and owe 3:1. On white that caps
@@ -138,8 +140,9 @@
   --sidebar-ring: oklch(0.708 0 0);
   /* The phone nav's background and its current-page row (UX Designer Decisions (92)). In
      light mode they are the sidebar's own; only dark mode lifts and tints them. */
-  --nav-sheet: var(--sidebar);
-  --nav-sheet-accent: var(--sidebar-accent);
+  /* Light: the phone nav stays white; the current page takes the accent tint (UX (98)). */
+  --nav-sheet: oklch(1 0 0);
+  --nav-sheet-accent: oklch(0.95 0 0);
 }
 
 .dark {
@@ -261,6 +264,7 @@ html[data-color="blue"] {
   --chart-5: oklch(0.35 0.14 258);
   --sidebar-primary: oklch(0.55 0.19 258);
   --sidebar-ring: oklch(0.7 0.13 258);
+  --nav-sheet-accent: oklch(0.94 0.045 258);
 }
 html.dark[data-color="blue"] {
   --primary: oklch(0.72 0.16 258);
@@ -291,6 +295,7 @@ html[data-color="green"] {
   --link: oklch(0.50 0.13 150);
   --link-hover: oklch(0.42 0.11 150);
   --link-active: oklch(0.36 0.09 150);
+  --nav-sheet-accent: oklch(0.94 0.045 150);
 }
 html.dark[data-color="green"] {
   --primary: oklch(0.72 0.15 150);
@@ -322,6 +327,7 @@ html[data-color="violet"] {
   --link: oklch(0.50 0.16 300);
   --link-hover: oklch(0.42 0.17 300);
   --link-active: oklch(0.36 0.16 300);
+  --nav-sheet-accent: oklch(0.94 0.045 300);
 }
 html.dark[data-color="violet"] {
   --primary: oklch(0.72 0.17 300);
@@ -354,6 +360,7 @@ html[data-color="rose"] {
   --link: oklch(0.50 0.16 20);
   --link-hover: oklch(0.42 0.16 20);
   --link-active: oklch(0.36 0.14 20);
+  --nav-sheet-accent: oklch(0.94 0.045 20);
 }
 html.dark[data-color="rose"] {
   --primary: oklch(0.72 0.18 20);
@@ -366,4 +373,7 @@ html.dark[data-color="rose"] {
   --link: oklch(0.72 0.16 20);
   --link-hover: oklch(0.80 0.11 20);
   --link-active: oklch(0.86 0.07 20);
+  /* Rose keeps dark mode's neutral nav selection; restated so the light rule above,
+     which html[data-color] makes win over .dark, doesn't leak in. */
+  --nav-sheet-accent: oklch(0.33 0 0);
 }

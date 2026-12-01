@@ -4,9 +4,9 @@
 // and dist/theme.css (tokens.css plus the Tailwind v4 @theme inline
 // mapping, for Tailwind v4 consumers like the Jarvis dashboard).
 //
-// The [data-preset]/[data-color] theme-lab blocks and the @layer base
-// reset in globals.css are demo-only and deliberately excluded — they're
-// not part of the design system's contract with consumers.
+// globals.css's own @layer base reset is demo-only and excluded; the base
+// rules consumers do need live in lib/theme/base.css and are appended to
+// theme.css below.
 
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "fs"
 
@@ -74,7 +74,11 @@ const customVariants = [...source.matchAll(/^@custom-variant .+$/gm)]
   .map((m) => m[0])
   .join("\n")
 
-const themeCss = `/* Generated from ${SOURCE} by scripts/build-tokens.mjs. Do not edit directly. */\n\n@import "./tokens.css";\n\n${customVariants}\n\n${themeInlineBlock}\n`
+// The base rules consumers need (border colour, pointer cursor) ship as written from
+// lib/theme/base.css. The rest of globals.css's @layer base stays demo-only.
+const baseCss = readFileSync("lib/theme/base.css", "utf8")
+
+const themeCss = `/* Generated from ${SOURCE} by scripts/build-tokens.mjs. Do not edit directly. */\n\n@import "./tokens.css";\n\n${customVariants}\n\n${themeInlineBlock}\n\n${baseCss}`
 writeFileSync(`${OUT_DIR}/theme.css`, themeCss)
 
 // The vanilla Appearance controls are plain CSS with no source to extract from, so it

@@ -1,0 +1,10 @@
+/* The base rules every consuming app gets from styles.css (UX Designer Decisions (100)).
+   build-tokens.mjs appends this file to dist/theme.css as written, and app/globals.css
+   imports it, so the showcase and every app share one copy. */
+@layer base {
+  /* Tailwind 4 draws a bare `border` in the text colour; every border means the theme's
+     border colour (shadcn's base rule). */
+  *, ::before, ::after, ::backdrop, ::file-selector-button { border-color: var(--border); }
+  /* Tailwind 4 gives buttons the arrow; anything clickable shows the hand on desktop. */
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
+}

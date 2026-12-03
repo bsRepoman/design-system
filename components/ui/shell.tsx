@@ -1,16 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { BellIcon, MenuIcon, Trash2Icon, XIcon } from "lucide-react"
+import { BellIcon, ChevronDownIcon, ChevronRightIcon, MenuIcon, Trash2Icon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
-  SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuBadge, SidebarMenuButton,
-  SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem,
-  SidebarProvider, SidebarRail, SidebarTrigger, useSidebar,
+  SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuAction, SidebarMenuBadge,
+  SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem,
+  SidebarProvider, SidebarRail, SidebarSeparator, SidebarTrigger, useSidebar,
 } from "@/components/ui/sidebar"
 import { useIsPhone } from "@/hooks/use-phone"
 import { cn } from "@/lib/utils"
@@ -38,6 +38,15 @@ type ShellNavItem = {
   /** Entries nested under this one, such as a page's saved views (UX Designer Decisions
    *  (71)). Each is its own `key` for `active` and `onNavigate`. */
   children?: ShellNavChild[]
+  /** With `onToggle`, the item's children fold: a chevron beside it shows or hides them, and
+   *  the label still navigates. The app keeps the state (UX Designer Decisions (101)). Unset
+   *  `onToggle`, children always show. */
+  expanded?: boolean
+  onToggle?: () => void
+  /** A heading the item sits under, such as "Entities" (UX Designer Decisions (101)).
+   *  Consecutive items with the same `group` share one heading, and a separator closes the
+   *  group. */
+  group?: string
   /** A count on the icon's top-right corner, such as expenses waiting for review (UX
    *  Designer Decisions (94)). Hidden at 0 or unset; "99+" above 99. */
   badge?: number
@@ -61,6 +70,19 @@ function NavIcon({ item, phone }: { item: ShellNavItem; phone?: boolean }) {
     </span>
   )
 }
+/** The nav split into runs of consecutive items sharing a `group` (undefined for none). */
+function runs(nav: ShellNavItem[]) {
+  const out: { group?: string; items: ShellNavItem[] }[] = []
+  for (const i of nav) {
+    const last = out[out.length - 1]
+    if (last && last.group === i.group) last.items.push(i)
+    else out.push({ group: i.group, items: [i] })
+  }
+  return out
+}
+const folds = (i: ShellNavItem) => !!i.onToggle && !!i.children?.length
+const shows = (i: ShellNavItem) => !!i.children?.length && (!i.onToggle || i.expanded !== false)
+
 const badgeText = (i: ShellNavItem) => (i.badge ?? 0) > 0 ? <span className="sr-only"> ({i.badge})</span> : null
 
 /** A nested nav entry. `onDelete` adds a bin that appears on hover, on a desktop only: a
@@ -133,7 +155,7 @@ function DesktopNav({ brand, nav, footer = [], active, onNavigate }: ShellProps)
     <SidebarMenuItem key={i.key}>
       {/* aria-disabled, not disabled: SidebarMenuButton renders through useRender and drops
           a `disabled` prop, while its own styles key off aria-disabled. */}
-      <SidebarMenuButton isActive={i.key === active || (!!i.children?.some((c) => c.key === active) && !open)}
+      <SidebarMenuButton isActive={i.key === active || (!!i.children?.some((c) => c.key === active) && (!open || !shows(i)))}
                          tooltip={i.label}
                          aria-disabled={i.soon || undefined}
                          onClick={i.soon ? undefined : () => go(i.key)}>
@@ -143,9 +165,15 @@ function DesktopNav({ brand, nav, footer = [], active, onNavigate }: ShellProps)
       {i.soon && (
         <SidebarMenuBadge className="text-[10px] tracking-wide text-muted-foreground uppercase">soon</SidebarMenuBadge>
       )}
-      {i.children && i.children.length > 0 && (
+      {folds(i) && (
+        <SidebarMenuAction aria-label={`${shows(i) ? "Hide" : "Show"} ${i.label} views`} aria-expanded={shows(i)}
+                           onClick={i.onToggle} className="text-muted-foreground">
+          {shows(i) ? <ChevronDownIcon /> : <ChevronRightIcon />}
+        </SidebarMenuAction>
+      )}
+      {shows(i) && (
         <SidebarMenuSub>
-          {i.children.map((c) => (
+          {(i.children ?? []).map((c) => (
             <SidebarMenuSubItem key={c.key}>
               <SidebarMenuSubButton render={<button type="button" />} isActive={c.key === active}
                                     aria-current={c.key === active ? "page" : undefined}
@@ -186,11 +214,17 @@ function DesktopNav({ brand, nav, footer = [], active, onNavigate }: ShellProps)
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>{nav.map(item)}</SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {runs(nav).map((r, n, all) => (
+          <React.Fragment key={r.group ?? `run-${n}`}>
+            <SidebarGroup className={cn(n > 0 && "pt-0", n < all.length - 1 && "pb-0")}>
+              {r.group && <SidebarGroupLabel>{r.group}</SidebarGroupLabel>}
+              <SidebarGroupContent>
+                <SidebarMenu>{r.items.map(item)}</SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+            {r.group && n < all.length - 1 && <SidebarSeparator className="my-2" />}
+          </React.Fragment>
+        ))}
       </SidebarContent>
       {footer.length > 0 && (
         <SidebarFooter>
@@ -348,19 +382,31 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
   const go = (k: string) => { onOpenChange(false); onNavigate(k) }
   const row = (i: ShellNavItem) => (
     <li key={i.key}>
-      <button type="button" disabled={i.soon} aria-current={i.key === active ? "page" : undefined}
-              onClick={() => go(i.key)}
-              className={cn("flex h-13 w-full items-center gap-3.5 rounded-lg px-3.5 text-left text-lg",
-                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                            i.key === active ? "bg-nav-sheet-accent font-semibold" : "hover:bg-nav-sheet-accent/60",
-                            i.soon && "text-muted-foreground")}>
-        <NavIcon item={i} phone />
-        <span className="flex-1">{i.label}{badgeText(i)}</span>
-        {i.soon && <span className="text-[11px] tracking-wider text-muted-foreground uppercase">soon</span>}
-      </button>
-      {i.children && i.children.length > 0 && (
+      <div className="relative">
+        <button type="button" disabled={i.soon} aria-current={i.key === active ? "page" : undefined}
+                onClick={() => go(i.key)}
+                className={cn("flex h-13 w-full items-center gap-3.5 rounded-lg px-3.5 text-left text-lg",
+                              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              i.key === active || (!shows(i) && i.children?.some((c) => c.key === active))
+                                ? "bg-nav-sheet-accent font-semibold" : "hover:bg-nav-sheet-accent/60",
+                              i.soon && "text-muted-foreground", folds(i) && "pr-14")}>
+          <NavIcon item={i} phone />
+          <span className="flex-1">{i.label}{badgeText(i)}</span>
+          {i.soon && <span className="text-[11px] tracking-wider text-muted-foreground uppercase">soon</span>}
+        </button>
+        {folds(i) && (
+          <button type="button" aria-label={`${shows(i) ? "Hide" : "Show"} ${i.label} views`} aria-expanded={shows(i)}
+                  onClick={i.onToggle}
+                  className="absolute top-1/2 right-1 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg
+                             text-muted-foreground hover:bg-nav-sheet-accent/60 focus-visible:outline-none focus-visible:ring-2
+                             focus-visible:ring-ring">
+            {shows(i) ? <ChevronDownIcon className="size-5" /> : <ChevronRightIcon className="size-5" />}
+          </button>
+        )}
+      </div>
+      {shows(i) && (
         <ul className="flex flex-col gap-0.5 pt-0.5">
-          {i.children.map((c) => (
+          {(i.children ?? []).map((c) => (
             <li key={c.key}>
               <button type="button" aria-current={c.key === active ? "page" : undefined} onClick={() => go(c.key)}
                       className={cn("flex h-11 w-full items-center rounded-lg pr-3.5 pl-[3.25rem] text-left text-base",
@@ -393,7 +439,15 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
           </Button>
         </div>
         <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <ul className="flex flex-col gap-0.5 p-2">{nav.map(row)}</ul>
+          <div className="p-2">
+            {runs(nav).map((r, n, all) => (
+              <React.Fragment key={r.group ?? `run-${n}`}>
+                {r.group && <div className="px-3.5 pt-3 pb-1 text-[13px] font-medium text-muted-foreground">{r.group}</div>}
+                <ul className="flex flex-col gap-0.5">{r.items.map(row)}</ul>
+                {r.group && n < all.length - 1 && <div className="mx-3.5 my-2 h-px bg-sidebar-border" />}
+              </React.Fragment>
+            ))}
+          </div>
           {footer.length > 0 && (
             <ul className="mt-auto flex flex-col gap-0.5 border-t border-sidebar-border p-2 pb-5">{footer.map(row)}</ul>
           )}

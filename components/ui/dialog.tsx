@@ -71,7 +71,7 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2"
+                className="absolute top-2 right-2 max-[479px]:size-11 max-[479px]:[&_svg:not([class*='size-'])]:size-6"
                 size="icon-sm"
               />
             }

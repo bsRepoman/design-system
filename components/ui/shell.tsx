@@ -62,8 +62,8 @@ function NavIcon({ item, phone }: { item: ShellNavItem; phone?: boolean }) {
         <span aria-hidden
               className={cn("absolute flex items-center justify-center rounded-full bg-primary font-semibold leading-none",
                             "text-primary-foreground tabular-nums ring-2",
-                            phone ? "ring-nav-sheet -top-2 -right-2.5 h-[18px] min-w-[18px] px-1 text-[11px]"
-                                  : "ring-sidebar -top-1.5 -right-1.5 h-4 min-w-4 px-1 text-[10px]")}>
+                            phone ? "ring-nav-sheet -top-2 -right-2.5 h-[18px] min-w-[18px] px-1 text-11"
+                                  : "ring-sidebar -top-1.5 -right-1.5 h-4 min-w-4 px-1 text-10")}>
           {n > 99 ? "99+" : n}
         </span>
       )}
@@ -163,7 +163,7 @@ function DesktopNav({ brand, nav, footer = [], active, onNavigate }: ShellProps)
         <span>{i.label}{badgeText(i)}</span>
       </SidebarMenuButton>
       {i.soon && (
-        <SidebarMenuBadge className="text-[10px] tracking-wide text-muted-foreground uppercase">soon</SidebarMenuBadge>
+        <SidebarMenuBadge className="text-10 tracking-wide text-muted-foreground uppercase">soon</SidebarMenuBadge>
       )}
       {folds(i) && (
         <SidebarMenuAction aria-label={`${shows(i) ? "Hide" : "Show"} ${i.label} views`} aria-expanded={shows(i)}
@@ -361,7 +361,7 @@ function PhoneFrame(props: ShellProps) {
       )}
       {primaryAction && (
         <Button onClick={primaryAction.onClick}
-                className={cn("fixed right-4 z-30 h-13 rounded-full px-5 text-[15px] shadow-lg [&_svg:not([class*='size-'])]:size-5",
+                className={cn("fixed right-4 z-30 h-13 rounded-full px-5 text-15 shadow-lg [&_svg:not([class*='size-'])]:size-5",
                               phoneFooter ? "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]" : "bottom-6")}>
           <primaryAction.icon />{primaryAction.label}
         </Button>
@@ -392,7 +392,7 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
                               i.soon && "text-muted-foreground", folds(i) && "pr-14")}>
           <NavIcon item={i} phone />
           <span className="flex-1">{i.label}{badgeText(i)}</span>
-          {i.soon && <span className="text-[11px] tracking-wider text-muted-foreground uppercase">soon</span>}
+          {i.soon && <span className="text-11 tracking-wider text-muted-foreground uppercase">soon</span>}
         </button>
         {folds(i) && (
           <button type="button" aria-label={`${shows(i) ? "Hide" : "Show"} ${i.label} views`} aria-expanded={shows(i)}
@@ -431,7 +431,7 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
           </span>
           <div className="min-w-0 flex-1 leading-tight">
             <SheetTitle className="truncate text-2xl font-semibold">{brand.name}</SheetTitle>
-            {brand.sub && <div className="truncate text-[13px] text-muted-foreground">{brand.sub}</div>}
+            {brand.sub && <div className="truncate text-13 text-muted-foreground">{brand.sub}</div>}
           </div>
           <Button variant="ghost" size="icon" aria-label="Close navigation" onClick={() => onOpenChange(false)}
                   className="size-11 shrink-0 [&_svg:not([class*='size-'])]:size-[22px]">
@@ -442,7 +442,7 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
           <div className="p-2">
             {runs(nav).map((r, n, all) => (
               <React.Fragment key={r.group ?? `run-${n}`}>
-                {r.group && <div className="px-3.5 pt-3 pb-1 text-[13px] font-medium text-muted-foreground">{r.group}</div>}
+                {r.group && <div className="px-3.5 pt-3 pb-1 text-13 font-medium text-muted-foreground">{r.group}</div>}
                 <ul className="flex flex-col gap-0.5">{r.items.map(row)}</ul>
                 {r.group && n < all.length - 1 && <div className="mx-3.5 my-2 h-px bg-sidebar-border" />}
               </React.Fragment>

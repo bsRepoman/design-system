@@ -1,10 +1,41 @@
 /* The base rules every consuming app gets from styles.css (UX Designer Decisions (100)).
    build-tokens.mjs appends this file to dist/theme.css as written, and app/globals.css
    imports it, so the showcase and every app share one copy. */
+/* The small sizes between and below Tailwind's steps, named so the phone scale can move them.
+   Font size only: line height is inherited. Add a size here and in lib/utils.ts. */
+@theme {
+  --text-10: 0.625rem;
+  --text-11: 0.6875rem;
+  --text-12: 0.75rem;
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+  --text-16: 1rem;
+}
+
 @layer base {
   /* Tailwind 4 draws a bare `border` in the text colour; every border means the theme's
      border colour (shadcn's base rule). */
   *, ::before, ::after, ::backdrop, ::file-selector-button { border-color: var(--border); }
   /* Tailwind 4 gives buttons the arrow; anything clickable shows the hand on desktop. */
   button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
+  /* base-ui's Select and ScrollArea hide their scrollbars with a <style> element, which a
+     strict CSP blocks. An app under one turns those elements off (CSPProvider
+     disableStyleElements) and gets the same two rules from here. */
+  .base-ui-disable-scrollbar { scrollbar-width: none; }
+  .base-ui-disable-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+/* Phone type scale B (UX Designer Decisions (89), (104)): below 480px everything under 22px
+   moves up two pixels; titles stay. Unlayered, so it wins over Tailwind's theme layer. 16px
+   inputs also stop iOS zooming the page when one is tapped. */
+@media (max-width: 479px) {
+  :root {
+    --text-xs: 0.875rem; --text-sm: 1rem; --text-base: 1.125rem; --text-lg: 1.25rem;
+    --text-10: 0.75rem; --text-11: 0.8125rem; --text-12: 0.875rem;
+    --text-13: 0.9375rem; --text-15: 1.0625rem; --text-16: 1.125rem;
+  }
+  /* iPhone Safari draws a date input at its own intrinsic width, past the form's edge;
+     without its native appearance it takes the width it's given. */
+  input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 }

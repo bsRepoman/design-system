@@ -37,7 +37,7 @@ function SegmentedControl({
         if (next.length > 0 && onValueChange) onValueChange(String(next[0]))
       }}
       className={cn(
-        "inline-flex h-8 w-fit items-center gap-0.5 rounded-lg bg-muted p-0.5",
+        "inline-flex h-8 w-fit items-center gap-0.5 rounded-lg bg-muted p-0.5 max-[479px]:w-full",
         className
       )}
       {...props}
@@ -50,8 +50,8 @@ function SegmentedControlItem({ className, ...props }: TogglePrimitive.Props) {
     <TogglePrimitive
       data-slot="segmented-control-item"
       className={cn(
-        "inline-flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md px-2.5",
-        "text-[13px] font-medium whitespace-nowrap text-foreground/60",
+        "inline-flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 max-[479px]:px-[5px]",
+        "text-13 font-medium whitespace-nowrap text-foreground/60",
         "transition-colors outline-none select-none",
         "hover:text-foreground",
         "focus-visible:ring-[3px] focus-visible:ring-ring/50",

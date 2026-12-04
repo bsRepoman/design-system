@@ -357,12 +357,12 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
               </>
             }>
               <div className="flex items-center justify-between px-2 py-1">
-                <span className="text-[11px] tracking-wide text-muted-foreground uppercase">
+                <span className="text-11 tracking-wide text-muted-foreground uppercase">
                   {f.label}
                 </span>
                 <Button variant="ghost" size="xs" disabled={on.length === 0}
                         onClick={() => set([])}
-                        className="-mr-1 h-5 px-1.5 text-[11px] font-normal
+                        className="-mr-1 h-5 px-1.5 text-11 font-normal
                                    text-muted-foreground">
                   Clear
                 </Button>
@@ -378,6 +378,7 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
 
             </div>
             <div className="flex w-full flex-wrap items-center gap-2">
+              {groupings.length > 0 && (<>
               <span className="w-16 shrink-0 text-xs text-muted-foreground max-[479px]:hidden">Group by</span>
         {/* Scrolls sideways inside the panel rather than past it: Income's five choices
             are wider than a phone's panel. */}
@@ -388,6 +389,7 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
             ))}
           </SegmentedControl>
         </div>
+              </>)}
 
         {/* Show, hide and reorder in one list, in the table's own order. Drag the grip with
             a pointer; the arrows are for a finger (Safari on a phone has no drag) and the
@@ -452,7 +454,7 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
           <div className="mt-1 flex justify-end border-t border-border px-1 pt-1.5">
             <Button variant="ghost" size="xs" disabled={!customised}
                     onClick={() => saveColumns({ order: defaultOrder, hidden: defaultHidden, nosub: [] })}
-                    className="text-[12px] font-normal text-muted-foreground">
+                    className="text-12 font-normal text-muted-foreground">
               Reset
             </Button>
           </div>
@@ -462,6 +464,7 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
           </>
         ) : (
           <>
+        {groupings.length > 0 && (<>
         <span className="text-xs text-muted-foreground">Group by</span>
         {/* Scrolls sideways inside the panel rather than past it: Income's five choices
             are wider than a phone's panel. */}
@@ -472,6 +475,7 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
             ))}
           </SegmentedControl>
         </div>
+        </>)}
 
         {/* A rule and a word between the two clusters: without them the last grouping
             button ("Status") sat flush against the first filter's label ("Status"), and
@@ -497,12 +501,12 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
               </>
             }>
               <div className="flex items-center justify-between px-2 py-1">
-                <span className="text-[11px] tracking-wide text-muted-foreground uppercase">
+                <span className="text-11 tracking-wide text-muted-foreground uppercase">
                   {f.label}
                 </span>
                 <Button variant="ghost" size="xs" disabled={on.length === 0}
                         onClick={() => set([])}
-                        className="-mr-1 h-5 px-1.5 text-[11px] font-normal
+                        className="-mr-1 h-5 px-1.5 text-11 font-normal
                                    text-muted-foreground">
                   Clear
                 </Button>
@@ -589,7 +593,7 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
           <div className="mt-1 flex justify-end border-t border-border px-1 pt-1.5">
             <Button variant="ghost" size="xs" disabled={!customised}
                     onClick={() => saveColumns({ order: defaultOrder, hidden: defaultHidden, nosub: [] })}
-                    className="text-[12px] font-normal text-muted-foreground">
+                    className="text-12 font-normal text-muted-foreground">
               Reset
             </Button>
           </div>
@@ -731,7 +735,7 @@ function PhoneRows<T>({ shown, groups, kept, rowKey, onRowClick, rowClassName, t
             // The rows' type size, semibold and uppercase, as the desktop table's group rows and
             // PBJ Chalet's month headers (UX Designer Decisions (93)); was text-xs.
             <div className="flex items-center justify-between border-y border-border bg-muted px-4 py-2.5
-                            text-[15px] font-semibold tracking-wide uppercase tabular-nums">
+                            text-15 font-semibold tracking-wide uppercase tabular-nums">
               <span>{g.label}</span>
               {value && subOn(value.key) && <span>{total(g.rows)}</span>}
             </div>
@@ -741,17 +745,15 @@ function PhoneRows<T>({ shown, groups, kept, rowKey, onRowClick, rowClassName, t
               const body = (
                 <>
                   <span className="flex items-baseline justify-between gap-3">
-                    <span className="min-w-0 truncate text-[15px]">{primary?.render(r)}</span>
-                    {value && <span className="shrink-0 text-[15px] tabular-nums">{value.render(r)}</span>}
+                    <span className="min-w-0 truncate text-15">{primary?.render(r)}</span>
+                    {value && <span className="shrink-0 text-15 tabular-nums">{value.render(r)}</span>}
                   </span>
                   {metas.length > 0 && (
-                    <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-                      {metas.map((c, i) => (
-                        <React.Fragment key={c.key}>
-                          {i > 0 && <span aria-hidden>·</span>}
-                          <span className="min-w-0">{c.render(r)}</span>
-                        </React.Fragment>
-                      ))}
+                    // The separator is drawn between cells that have content, so one that
+                    // renders nothing leaves no stray "·", even from inside a component.
+                    <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground empty:hidden
+                                     [&>span:not(:empty)~span:not(:empty)]:before:mr-1.5 [&>span:not(:empty)~span:not(:empty)]:before:content-['·']">
+                      {metas.map((c) => <span key={c.key} className="min-w-0 empty:hidden">{c.render(r)}</span>)}
                     </span>
                   )}
                 </>
@@ -774,7 +776,7 @@ function PhoneRows<T>({ shown, groups, kept, rowKey, onRowClick, rowClassName, t
         </React.Fragment>
       ))}
       {value?.total && (
-        <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-[15px] font-semibold tabular-nums">
+        <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-15 font-semibold tabular-nums">
           <span>Total</span>
           <span>{total(kept)}</span>
         </div>
@@ -811,13 +813,13 @@ function Tick({ checked, onChange, label, disabled, note, capitalize }: {
   disabled?: boolean; note?: string; capitalize?: boolean
 }) {
   return (
-    <label className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px]
+    <label className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-13
                        ${capitalize ? "capitalize" : ""}
                        ${disabled ? "opacity-55" : "cursor-pointer hover:bg-accent"}`}>
       <Checkbox checked={checked} disabled={disabled}
                 onCheckedChange={onChange} className="size-3.5" />
       <span className="min-w-0 truncate">{label}</span>
-      {note && <span className="ml-auto shrink-0 text-[10px] tracking-wide
+      {note && <span className="ml-auto shrink-0 text-10 tracking-wide
                                 text-muted-foreground uppercase">{note}</span>}
     </label>
   )

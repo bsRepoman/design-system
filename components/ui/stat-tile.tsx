@@ -47,7 +47,7 @@ function StatTile({ label, badge, value, unit, sub, comparison, href, onClick, c
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
         {label}
         {badge && (
-          <span className="rounded px-1.5 py-px text-[10px] tracking-wide uppercase ring-1 ring-inset ring-foreground/25">
+          <span className="rounded px-1.5 py-px text-10 tracking-wide uppercase ring-1 ring-inset ring-foreground/25">
             {badge}
           </span>
         )}
@@ -68,13 +68,13 @@ function StatTile({ label, badge, value, unit, sub, comparison, href, onClick, c
               <>
                 <span className="text-base font-medium text-foreground/80">{comparison.was}</span>
                 {comparison.change && (
-                  <span className={cn("text-[13px]", TONE[comparison.change.tone])}>{comparison.change.text}</span>
+                  <span className={cn("text-13", TONE[comparison.change.tone])}>{comparison.change.text}</span>
                 )}
               </>
             )}
           </span>
           {comparison && (
-            <span className="mt-0.5 block text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+            <span className="mt-0.5 block text-10 font-medium tracking-wider text-muted-foreground uppercase">
               {comparison.against}
             </span>
           )}

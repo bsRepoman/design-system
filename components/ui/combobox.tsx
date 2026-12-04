@@ -77,7 +77,7 @@ function Combobox(props: ComboboxProps) {
       aria-expanded={open}
       aria-label={`${label}${shown ? `: ${shown}` : ""}`}
       disabled={disabled}
-      className={cn("h-9 w-full justify-between px-3 font-normal max-[479px]:h-11 max-[479px]:text-[15px]", className)}
+      className={cn("h-9 w-full justify-between px-3 font-normal max-[479px]:h-11 max-[479px]:text-15", className)}
     >
       {/* The value alone (UX Designer Decisions (72)): the group is a heading in the open
           list, not part of the name, so a closed field reads "Travel meals", not
@@ -162,7 +162,7 @@ function Picker({ label, options, value, onValueChange, searchPlaceholder = "Sea
   const exact = options.some((o) => o.label.toLowerCase() === q.toLowerCase())
   const rowCls = cn("flex cursor-pointer items-center gap-2 rounded-md px-2 text-sm outline-none",
                     "data-[selected=true]:bg-accent data-[disabled=true]:opacity-50",
-                    phone ? "h-11 text-[15px]" : "h-8")
+                    phone ? "h-11 text-15" : "h-8")
 
   const item = (o: ComboboxOption, key: string) => (
     <Command.Item key={key} value={key} keywords={[o.label, o.group ?? "", ...(o.keywords ?? [])]}
@@ -186,7 +186,7 @@ function Picker({ label, options, value, onValueChange, searchPlaceholder = "Sea
         <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
         <Command.Input ref={inputRef} value={query} onValueChange={setQuery} placeholder={searchPlaceholder}
                        className={cn("h-full w-full bg-transparent outline-none placeholder:text-muted-foreground",
-                                     phone ? "text-[16px]" : "text-sm")} />
+                                     phone ? "text-16" : "text-sm")} />
       </div>
       <Command.List className={cn("overflow-y-auto p-1", phone ? "min-h-0 flex-1 px-2 pb-6" : "max-h-72")}>
         {freeText && q && !exact && (

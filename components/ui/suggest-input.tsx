@@ -76,7 +76,7 @@ function SuggestInput({ value, onValueChange, suggestions, className, ...props }
                     {(s: Suggestion) => (
                       <Autocomplete.Item key={s.text} value={s} className={cn(
                         "flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-sm outline-none select-none",
-                        "data-[highlighted]:bg-accent max-[479px]:h-11 max-[479px]:text-[15px]",
+                        "data-[highlighted]:bg-accent max-[479px]:h-11 max-[479px]:text-15",
                       )}>
                         <span className="min-w-0 flex-1 truncate">{s.text}</span>
                         {s.hint && <span className="shrink-0 text-xs text-muted-foreground">{s.hint}</span>}

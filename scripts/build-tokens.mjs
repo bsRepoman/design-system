@@ -78,7 +78,12 @@ const customVariants = [...source.matchAll(/^@custom-variant .+$/gm)]
 // lib/theme/base.css. The rest of globals.css's @layer base stays demo-only.
 const baseCss = readFileSync("lib/theme/base.css", "utf8")
 
-const themeCss = `/* Generated from ${SOURCE} by scripts/build-tokens.mjs. Do not edit directly. */\n\n@import "./tokens.css";\n\n${customVariants}\n\n${themeInlineBlock}\n\n${baseCss}`
+// The page styles (font, background, text colour) and the self-hosted face ship to apps only.
+const pageCss = readFileSync("lib/theme/page.css", "utf8")
+
+// @source: Tailwind scans only an app's own files, so without it every class these components
+// use would be stripped from the app's build. Relative to dist/theme.css.
+const themeCss = `/* Generated from ${SOURCE} by scripts/build-tokens.mjs. Do not edit directly. */\n\n@import "@fontsource-variable/geist";\n@import "./tokens.css";\n\n@source "./**/*.{js,cjs}";\n\n${customVariants}\n\n${themeInlineBlock}\n\n${baseCss}\n${pageCss}`
 writeFileSync(`${OUT_DIR}/theme.css`, themeCss)
 
 // The vanilla Appearance controls are plain CSS with no source to extract from, so it

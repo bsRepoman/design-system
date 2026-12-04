@@ -50,3 +50,9 @@
 }
 .bs-check { display: none; width: 0.75rem; height: 0.75rem; color: var(--background); }
 .bs-radio-card[aria-checked="true"] .bs-check { display: block; }
+
+/* Below 480px, as segmented-control.tsx: it fills its row, at the phone type size. */
+@media (max-width: 479px) {
+  .bs-segmented { width: 100%; }
+  .bs-segmented-item { padding: 0 0.3125rem; font-size: 0.9375rem; }
+}

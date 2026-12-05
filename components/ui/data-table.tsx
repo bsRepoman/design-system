@@ -133,8 +133,9 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
   onViewChange?: (view: DataTableView) => void
   /** Two-row controls panel (Expenses, UX Designer Decisions (71)): `start` leads the Filter
    *  row, before the table's own filters (the page's year and entity); `end` closes the Group
-   *  by row, after Columns (the view's actions). The plain count is left to the page. */
-  panel?: { start?: React.ReactNode; end?: React.ReactNode }
+   *  by row, after Columns (the view's actions). The plain count is left to the page. A phone
+   *  drops the two row labels unless `labels` is set, which puts each on its own line. */
+  panel?: { start?: React.ReactNode; end?: React.ReactNode; labels?: boolean }
   /** Told which rows survive the filters, so a page's headline can total what the table shows. */
   onShownChange?: (rows: T[]) => void
   /** Phone rows only: a fixed width for the right-hand column ("6.75rem"), kept whether or not
@@ -429,6 +430,9 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
       ? { key, dir: prefs.sort.dir === "desc" ? "asc" : "desc" }
       : { key, dir: "desc" } })
 
+  const rowLabel = "w-16 shrink-0 text-xs text-muted-foreground "
+    + (panel?.labels ? "max-[479px]:w-full" : "max-[479px]:hidden")
+
   return (
     <div className="flex flex-col">
       {/* Sticky so the controls stay reachable in a long table, offset by the shell's
@@ -442,7 +446,7 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
           <>
             {/* Filter row: the page's own filters (year, entity) first, then the table's. */}
             <div className="flex w-full flex-wrap items-center gap-2">
-              <span className="w-16 shrink-0 text-xs text-muted-foreground max-[479px]:hidden">Filter</span>
+              <span className={rowLabel}>Filter</span>
               {panel.start}
               {panel.start && filters.length > 0 && <span className="mx-0.5 h-4 w-px bg-border max-[479px]:hidden" />}
         {filters.map((f) => {
@@ -482,7 +486,7 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
             </div>
             <div className="flex w-full flex-wrap items-center gap-2">
               {groupings.length > 0 && (<>
-              <span className="w-16 shrink-0 text-xs text-muted-foreground max-[479px]:hidden">Group by</span>
+              <span className={rowLabel}>Group by</span>
         {/* Scrolls sideways inside the panel rather than past it: Income's five choices
             are wider than a phone's panel. */}
         <div className="max-w-full overflow-x-auto">
@@ -728,8 +732,10 @@ function PhoneRows<T>({ shown, groups, kept, rowKey, onRowClick, rowClassName, t
               // that renders nothing leaves no stray "·", even from inside a component.
               const second = metas.length > 0 && (
                 <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground empty:hidden
-                                 [&>span:not(:empty):has(~span:not(:empty))]:after:ml-1.5 [&>span:not(:empty):has(~span:not(:empty))]:after:content-['·']">
-                  {metas.map((c) => <span key={c.key} className="min-w-0 empty:hidden">{cell(c, r)}</span>)}
+                                 [&>span:not(:empty):has(~span:not(:empty))]:after:ml-1.5 [&>span:not(:empty):has(~span:not(:empty))]:after:content-[attr(data-sep)]">
+                  {/* The dot travels as an attribute: written inside the class name, the package
+                      build escapes it and an app's stylesheet scan no longer matches it. */}
+                  {metas.map((c) => <span key={c.key} data-sep="·" className="min-w-0 empty:hidden">{cell(c, r)}</span>)}
                 </span>
               )
               const body = columns ? (
@@ -768,7 +774,8 @@ function PhoneRows<T>({ shown, groups, kept, rowKey, onRowClick, rowClassName, t
       ))}
       {value?.total && (
         <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-15 font-semibold tabular-nums">
-          <span>Total</span>
+          {/* The primary column's own total names the row ("Total, 2026"), as it does on a desktop. */}
+          <span>{primary?.total?.(totalRows ? totalRows(kept) : kept) ?? "Total"}</span>
           <span>{total(kept)}</span>
         </div>
       )}

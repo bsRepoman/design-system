@@ -41,10 +41,17 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  panel = false,
   ...props
 }: SheetPrimitive.Popup.Props & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
+  /**
+   * A working side panel (UX Designer Decisions (125)): the whole screen on a phone, 768px beside
+   * the page from `sm`. Build it from `DialogBar`, a scrolling `DialogBody` and, when there is
+   * something to do, a `DialogFooter`. On a phone ‹ in the bar closes it and the × goes.
+   */
+  panel?: boolean
 }) {
   return (
     <SheetPortal>
@@ -54,6 +61,8 @@ function SheetContent({
         data-side={side}
         className={cn(
           "fixed z-50 flex flex-col gap-4 border-border bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition duration-200 ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
+          panel &&
+            "gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-3xl max-[479px]:data-[side=right]:border-l-0 [&_[data-slot=dialog-footer]]:m-0 [&_[data-slot=dialog-footer]]:shrink-0 [&_[data-slot=dialog-footer]]:flex-row [&_[data-slot=dialog-footer]]:rounded-none [&_[data-slot=dialog-footer]]:pb-[max(1rem,env(safe-area-inset-bottom))] max-[479px]:[&_[data-slot=dialog-footer]>[data-slot=button]]:grow",
           className
         )}
         {...props}
@@ -65,7 +74,7 @@ function SheetContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-3 right-3"
+                className={cn("absolute top-3 right-3", panel && "max-[479px]:hidden")}
                 size="icon-sm"
               />
             }

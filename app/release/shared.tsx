@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ArchiveIcon, InboxIcon, PencilIcon, PlusIcon, SettingsIcon } from "lucide-react"
+import { ArchiveIcon, ClipboardPasteIcon, InboxIcon, PencilIcon, PlusIcon, SettingsIcon } from "lucide-react"
 
 import { AppVersionCard } from "@/components/ui/app-version-card"
 import { AppearanceCard } from "@/components/ui/appearance-card"
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input"
 import { LabeledField } from "@/components/ui/labeled-field"
 import { LineTabs } from "@/components/ui/line-tabs"
 import { Message } from "@/components/ui/message"
+import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { TabsContent } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
@@ -90,11 +91,50 @@ function EditorDialog({ name, onClose }: { name: string; onClose: () => void }) 
   )
 }
 
+/** v0.9.0: the working side panel, with its bar, body and optional footer. */
+function PanelDemo() {
+  const [open, setOpen] = React.useState<"apply" | "signin" | "done" | null>(null)
+  const close = () => setOpen(null)
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button variant="outline" onClick={() => setOpen("apply")}>Panel: two actions</Button>
+      <Button variant="outline" onClick={() => setOpen("signin")}>Panel: three actions</Button>
+      <Button variant="outline" onClick={() => setOpen("done")}>Panel: nothing to do</Button>
+      <Sheet open={open !== null} onOpenChange={(o) => { if (!o) close() }}>
+        <SheetContent panel>
+          <DialogBar title="Hostfully Scanner" />
+          <DialogBody>
+            <Message>{open === "done" ? "Up to date as of 11:00 AM." : "Three changes are waiting."}</Message>
+            {Array.from({ length: 16 }, (_, i) => (
+              <div key={i} className="border-b border-border pb-2 text-sm">Sample result line {i + 1}</div>
+            ))}
+          </DialogBody>
+          {open === "apply" && (
+            <DialogFooter>
+              <Button variant="outline" className="sm:mr-auto" onClick={close}>Discard</Button>
+              <Button onClick={() => { close(); toast.success("Applied 3 changes") }}>Apply 3 changes</Button>
+            </DialogFooter>
+          )}
+          {open === "signin" && (
+            <DialogFooter>
+              <Button variant="outline" className="max-[479px]:!grow-0 sm:mr-auto" onClick={close}>Cancel</Button>
+              <Button variant="outline" aria-label="Paste" className="max-[479px]:w-13 max-[479px]:!grow-0 max-[479px]:px-0">
+                <ClipboardPasteIcon /><span className="max-[479px]:hidden">Paste</span>
+              </Button>
+              <Button onClick={close}>Sign in complete</Button>
+            </DialogFooter>
+          )}
+        </SheetContent>
+      </Sheet>
+    </div>
+  )
+}
+
 export function ListsPage() {
   const [tab, setTab] = React.useState("vendors")
   const [open, setOpen] = React.useState<string | null>(null)
   return (
-    <div className="flex flex-col gap-4"><PhoneRowsDemo />
+    <div className="flex flex-col gap-4"><PanelDemo /><PhoneRowsDemo />
     <Card className="gap-0 py-0">
       <LineTabs value={tab} onValueChange={setTab} tabs={LISTS}
                 right={<Button variant="ghost" size="icon-sm" aria-label="Add"><PlusIcon /></Button>}>
@@ -168,7 +208,7 @@ export function SettingsPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <AppearanceCard theme={theme} />
-      <AppVersionCard info={{ version: "v0.8.0", commit: "5074205", built: "2026-12-05T20:00:00Z" }} />
+      <AppVersionCard info={{ version: "v0.9.0", commit: "5074205", built: "2026-12-05T20:00:00Z" }} />
     </div>
   )
 }

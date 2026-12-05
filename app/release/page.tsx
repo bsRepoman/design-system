@@ -28,7 +28,7 @@ import { ListsPage, SettingsPage } from "./shared"
  * States (v0.3.0), Toast (v0.4.0), DataTable's defaultGroup (v0.4.1), and saved views (v0.5.0:
  * Shell nav children with a hover bin; DataTable's controlled `view`, two-row `panel` and
  * `onShownChange`), and v0.5.1 (a group label spanning to the first subtotal; Shell's
- * `phoneTitle` and `phoneFooter`), and v0.7.0 (Lists and Settings, from ./shared), framed the way the Expense System will use them.
+ * `phoneTitle` and `phoneFooter`), and v0.7.0 (Lists and Settings, from ./shared) through v0.9.0, framed the way the Expense System will use them.
  * Sample data only.
  */
 type Row = { id: number; date: string; month: string; description: string | null; vendor: string;

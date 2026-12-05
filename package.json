@@ -13,6 +13,16 @@
       "require": "./dist/index.cjs"
     },
     "./appearance.css": "./dist/appearance.css",
+    "./app-version-card": {
+      "types": "./dist/app-version-card.d.ts",
+      "import": "./dist/app-version-card.js",
+      "require": "./dist/app-version-card.cjs"
+    },
+    "./appearance-card": {
+      "types": "./dist/appearance-card.d.ts",
+      "import": "./dist/appearance-card.js",
+      "require": "./dist/appearance-card.cjs"
+    },
     "./avatar": {
       "types": "./dist/avatar.d.ts",
       "import": "./dist/avatar.js",
@@ -72,6 +82,21 @@
       "types": "./dist/label.d.ts",
       "import": "./dist/label.js",
       "require": "./dist/label.cjs"
+    },
+    "./labeled-field": {
+      "types": "./dist/labeled-field.d.ts",
+      "import": "./dist/labeled-field.js",
+      "require": "./dist/labeled-field.cjs"
+    },
+    "./line-tabs": {
+      "types": "./dist/line-tabs.d.ts",
+      "import": "./dist/line-tabs.js",
+      "require": "./dist/line-tabs.cjs"
+    },
+    "./message": {
+      "types": "./dist/message.d.ts",
+      "import": "./dist/message.js",
+      "require": "./dist/message.cjs"
     },
     "./popover": {
       "types": "./dist/popover.d.ts",

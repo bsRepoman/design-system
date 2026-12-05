@@ -21,12 +21,14 @@ import { Empty, Failed, Partial } from "@/components/ui/states"
 import { toast } from "@/components/ui/toast"
 import { ThemeToggle } from "@/components/theme-toggle"
 
+import { ListsPage, SettingsPage } from "./shared"
+
 /**
  * The release showcase: Shell, DataTable (with phone rows), StatTile, Combobox, the
  * States (v0.3.0), Toast (v0.4.0), DataTable's defaultGroup (v0.4.1), and saved views (v0.5.0:
  * Shell nav children with a hover bin; DataTable's controlled `view`, two-row `panel` and
  * `onShownChange`), and v0.5.1 (a group label spanning to the first subtotal; Shell's
- * `phoneTitle` and `phoneFooter`), framed the way the Expense System will use them.
+ * `phoneTitle` and `phoneFooter`), and v0.7.0 (Lists and Settings, from ./shared), framed the way the Expense System will use them.
  * Sample data only.
  */
 type Row = { id: number; date: string; month: string; description: string | null; vendor: string;
@@ -233,7 +235,7 @@ export default function ReleaseShowcase() {
         ] },
         { key: "spending", label: "Spending", icon: ChartColumnIcon, badge: 2 },
         { key: "recurring", label: "Recurring", icon: RepeatIcon },
-        { key: "lists", label: "Lists", icon: TagsIcon, soon: true },
+        { key: "lists", label: "Lists", icon: TagsIcon },
       ]}
       footer={[{ key: "settings", label: "Settings", icon: SettingsIcon }]}
       active={active}
@@ -259,6 +261,8 @@ export default function ReleaseShowcase() {
     >
       {active === "expenses" || active.startsWith("view:")
         ? <ExpensesPage onAdd={() => setAdding(true)} viewKey={active.startsWith("view:") ? active : "view:default"} />
+        : active === "lists" ? <ListsPage />
+        : active === "settings" ? <SettingsPage />
         : <Empty title={`${titles[active]} is a demo stub`} detail="Spending shows the one header action on a phone." />}
       <AddDialog open={adding} onOpenChange={setAdding} />
     </Shell>

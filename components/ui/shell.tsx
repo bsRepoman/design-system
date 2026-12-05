@@ -12,7 +12,7 @@ import {
   SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem,
   SidebarProvider, SidebarRail, SidebarSeparator, SidebarTrigger, useSidebar,
 } from "@/components/ui/sidebar"
-import { useIsPhone } from "@/hooks/use-phone"
+import { useIsPhone, useIsWide } from "@/hooks/use-phone"
 import { cn } from "@/lib/utils"
 
 /**
@@ -457,5 +457,5 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
   )
 }
 
-export { Shell, useShellPhone, useIsPhone }
+export { Shell, useShellPhone, useIsPhone, useIsWide }
 export type { ShellProps, ShellNavItem, ShellNavChild, ShellAction }

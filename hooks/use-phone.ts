@@ -34,3 +34,17 @@ function getServerSnapshot() {
 export function useIsPhone() {
   return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }
+
+/** 768px and up: wide enough for a dialog to set a form beside what it describes (UX Designer
+ *  Decisions (62)). */
+const WIDE = "(min-width: 768px)"
+
+function subscribeWide(callback: () => void) {
+  const m = window.matchMedia(WIDE)
+  m.addEventListener("change", callback)
+  return () => m.removeEventListener("change", callback)
+}
+
+export function useIsWide() {
+  return React.useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, getServerSnapshot)
+}

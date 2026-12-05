@@ -62,9 +62,13 @@ export type Col<T> = {
    *  no column that totals has no totals row. */
   total?: (rows: T[]) => React.ReactNode
   /** Its part in a phone row: `primary` (first line, left), `value` (first line, right),
-   *  `meta` (second line) or `hide`. Unset: the pinned column is primary, the last
-   *  right-aligned column is the value, and the rest are meta. */
-  phone?: "primary" | "value" | "meta" | "hide"
+   *  `under` (below the value), `meta` (second line) or `hide`. Unset: the pinned column is
+   *  primary, the last right-aligned column is the value, and the rest are meta. Metas follow
+   *  the viewer's column order when no column is flagged `meta`. */
+  phone?: "primary" | "value" | "under" | "meta" | "hide"
+  /** The cell in a phone row, where it differs from the table's: a figure that needs its
+   *  label there ("Rent $4,890"), or null for a cell that only adds noise on a phone. */
+  phoneRender?: (row: T) => React.ReactNode
 }
 
 /** A grouping the table offers. `order` fixes the sequence of the group headers where
@@ -91,7 +95,8 @@ export type DataTableView = {
 export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
                                rowKey, prefsKey, noun, onRowClick, rowClassName,
                                totalRows, controlsOpen, onFiltering, columnsStore,
-                               defaultGroup = "none", view, onViewChange, panel, onShownChange }: {
+                               defaultGroup = "none", view, onViewChange, panel, onShownChange,
+                               phoneValueWidth }: {
   rows: T[]
   cols: Col<T>[]
   groupings: Grouping<T>[]
@@ -132,6 +137,9 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
   panel?: { start?: React.ReactNode; end?: React.ReactNode }
   /** Told which rows survive the filters, so a page's headline can total what the table shows. */
   onShownChange?: (rows: T[]) => void
+  /** Phone rows only: a fixed width for the right-hand column ("6.75rem"), kept whether or not
+   *  anything sits under the value, so the second line wraps at the same edge on every row. */
+  phoneValueWidth?: string
 }) {
   type Columns = DataTableColumns
   const isPhone = useIsPhone()
@@ -257,6 +265,101 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
   const customised = ordered.some((c, i) => c.key !== defaultOrder[i])
     || [...prefs.hidden].sort().join() !== [...defaultHidden].sort().join()
     || (prefs.nosub ?? []).length > 0
+
+  // Show, hide and reorder in one list, in the table's own order; on a phone it is also the
+  // order of a row's second line. Drag the grip with a pointer; the arrows are for a finger
+  // (Safari on a phone has no drag) and the keyboard. The pinned column stays first and fixed.
+  const [colsOpen, setColsOpen] = React.useState(false)
+  const phoneValueKey = isPhone ? phoneParts(ordered).value?.key : undefined
+  const columnList = (
+        <>
+          {ordered.map((c) => {
+            const i = movable.findIndex((m) => m.key === c.key)
+            // On a phone the value column holds the right side wherever it sits in the order.
+            const fixed = isPhone && c.key === phoneValueKey
+            return (
+              <div key={c.key}
+                   draggable={!c.pinned}
+                   onDragStart={(e) => { setDragged(c.key); e.dataTransfer.effectAllowed = "move" }}
+                   onDragOver={(e) => { if (dragged && !c.pinned) { e.preventDefault(); setOver(c.key) } }}
+                   onDragLeave={() => setOver((o) => (o === c.key ? null : o))}
+                   onDrop={(e) => {
+                     e.preventDefault()
+                     if (dragged && dragged !== c.key) moveCol(dragged, c.key)
+                     setDragged(null); setOver(null)
+                   }}
+                   onDragEnd={() => { setDragged(null); setOver(null) }}
+                   className={`flex items-center rounded-md
+                               ${dragged === c.key ? "opacity-40" : ""}
+                               ${over === c.key && dragged !== c.key ? "bg-accent ring-1 ring-primary/60" : ""}`}>
+                <span className={`flex w-5 shrink-0 justify-center text-muted-foreground
+                                  ${c.pinned ? "opacity-0" : "cursor-grab active:cursor-grabbing"}`}
+                      aria-hidden>
+                  <GripVerticalIcon className="size-3.5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <Tick label={c.label} disabled={c.pinned}
+                        checked={c.pinned || !prefs.hidden.includes(c.key)}
+                        onChange={() => toggleCol(c.key)}
+                        note={c.pinned ? "pinned" : fixed ? "right side" : undefined} />
+                </div>
+                {!c.pinned && (
+                  <span className="flex shrink-0">
+                    {/* Σ: this column's subtotal in the group rows. Only columns that total
+                        have one; the rest keep the space so the arrows line up. */}
+                    {c.total ? (
+                      <Button variant="ghost" size="icon-xs" aria-pressed={subOn(c.key)}
+                              aria-label={`${c.label} subtotal in groups`}
+                              title={subOn(c.key) ? "Subtotal shown in groups" : "Subtotal hidden in groups"}
+                              onClick={() => toggleSub(c.key)}
+                              className={`size-7 max-sm:size-11 ${subOn(c.key) ? "text-primary" : "text-muted-foreground/50"}`}>
+                        <SigmaIcon />
+                      </Button>
+                    ) : <span className="size-7 max-sm:size-11" />}
+                    {!fixed && <>
+                    <Button variant="ghost" size="icon-xs" aria-label={`Move ${c.label} up`}
+                            disabled={i === 0} onClick={() => step(c.key, -1)}
+                            className="size-7 max-sm:size-11">
+                      <ChevronUpIcon />
+                    </Button>
+                    <Button variant="ghost" size="icon-xs" aria-label={`Move ${c.label} down`}
+                            disabled={i === movable.length - 1} onClick={() => step(c.key, 1)}
+                            className="size-7 max-sm:size-11">
+                      <ChevronDownIcon />
+                    </Button>
+                    </>}
+                  </span>
+                )}
+              </div>
+            )
+          })}
+          <div className="mt-1 flex justify-end border-t border-border px-1 pt-1.5">
+            <Button variant="ghost" size="xs" disabled={!customised}
+                    onClick={() => saveColumns({ order: defaultOrder, hidden: defaultHidden, nosub: [] })}
+                    className="text-12 font-normal text-muted-foreground">
+              Reset
+            </Button>
+          </div>
+        </>
+  )
+  // A popover on a desktop. On a phone the list opens in the controls themselves (UX Designer
+  // Decisions (112)), full width under the rows of buttons.
+  const columnsControl = isPhone ? (
+    <>
+      <Button variant="outline" size="sm" aria-expanded={colsOpen} onClick={() => setColsOpen((o) => !o)}>
+        <Columns3Icon />Columns
+        {colsOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}
+      </Button>
+      {colsOpen && (
+        <div data-slot="data-table-columns"
+             className="order-last flex w-full flex-col gap-0.5 rounded-lg border border-border bg-card p-1.5">
+          {columnList}
+        </div>
+      )}
+    </>
+  ) : (
+    <Dropdown align="right" label={<><Columns3Icon />Columns</>} wide>{columnList}</Dropdown>
+  )
 
   // Options come off the rows themselves, so a filter never offers a value that would
   // empty the table, and the list is drawn from every row rather than the visible ones —
@@ -391,74 +494,7 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
         </div>
               </>)}
 
-        {/* Show, hide and reorder in one list, in the table's own order. Drag the grip with
-            a pointer; the arrows are for a finger (Safari on a phone has no drag) and the
-            keyboard. The pinned column stays first and fixed. */}
-        <Dropdown align="right" label={<><Columns3Icon />Columns</>} wide>
-          {ordered.map((c) => {
-            const i = movable.findIndex((m) => m.key === c.key)
-            return (
-              <div key={c.key}
-                   draggable={!c.pinned}
-                   onDragStart={(e) => { setDragged(c.key); e.dataTransfer.effectAllowed = "move" }}
-                   onDragOver={(e) => { if (dragged && !c.pinned) { e.preventDefault(); setOver(c.key) } }}
-                   onDragLeave={() => setOver((o) => (o === c.key ? null : o))}
-                   onDrop={(e) => {
-                     e.preventDefault()
-                     if (dragged && dragged !== c.key) moveCol(dragged, c.key)
-                     setDragged(null); setOver(null)
-                   }}
-                   onDragEnd={() => { setDragged(null); setOver(null) }}
-                   className={`flex items-center rounded-md
-                               ${dragged === c.key ? "opacity-40" : ""}
-                               ${over === c.key && dragged !== c.key ? "bg-accent ring-1 ring-primary/60" : ""}`}>
-                <span className={`flex w-5 shrink-0 justify-center text-muted-foreground
-                                  ${c.pinned ? "opacity-0" : "cursor-grab active:cursor-grabbing"}`}
-                      aria-hidden>
-                  <GripVerticalIcon className="size-3.5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <Tick label={c.label} disabled={c.pinned}
-                        checked={c.pinned || !prefs.hidden.includes(c.key)}
-                        onChange={() => toggleCol(c.key)}
-                        note={c.pinned ? "pinned" : undefined} />
-                </div>
-                {!c.pinned && (
-                  <span className="flex shrink-0">
-                    {/* Σ: this column's subtotal in the group rows. Only columns that total
-                        have one; the rest keep the space so the arrows line up. */}
-                    {c.total ? (
-                      <Button variant="ghost" size="icon-xs" aria-pressed={subOn(c.key)}
-                              aria-label={`${c.label} subtotal in groups`}
-                              title={subOn(c.key) ? "Subtotal shown in groups" : "Subtotal hidden in groups"}
-                              onClick={() => toggleSub(c.key)}
-                              className={`size-7 max-sm:size-11 ${subOn(c.key) ? "text-primary" : "text-muted-foreground/50"}`}>
-                        <SigmaIcon />
-                      </Button>
-                    ) : <span className="size-7 max-sm:size-11" />}
-                    <Button variant="ghost" size="icon-xs" aria-label={`Move ${c.label} up`}
-                            disabled={i === 0} onClick={() => step(c.key, -1)}
-                            className="size-7 max-sm:size-11">
-                      <ChevronUpIcon />
-                    </Button>
-                    <Button variant="ghost" size="icon-xs" aria-label={`Move ${c.label} down`}
-                            disabled={i === movable.length - 1} onClick={() => step(c.key, 1)}
-                            className="size-7 max-sm:size-11">
-                      <ChevronDownIcon />
-                    </Button>
-                  </span>
-                )}
-              </div>
-            )
-          })}
-          <div className="mt-1 flex justify-end border-t border-border px-1 pt-1.5">
-            <Button variant="ghost" size="xs" disabled={!customised}
-                    onClick={() => saveColumns({ order: defaultOrder, hidden: defaultHidden, nosub: [] })}
-                    className="text-12 font-normal text-muted-foreground">
-              Reset
-            </Button>
-          </div>
-        </Dropdown>
+        {columnsControl}
               {panel.end && <div className="ml-auto flex flex-wrap items-center gap-2">{panel.end}</div>}
             </div>
           </>
@@ -530,74 +566,7 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
           {rows.length} {noun}{rows.length === 1 ? "" : "s"}
         </span>
 
-        {/* Show, hide and reorder in one list, in the table's own order. Drag the grip with
-            a pointer; the arrows are for a finger (Safari on a phone has no drag) and the
-            keyboard. The pinned column stays first and fixed. */}
-        <Dropdown align="right" label={<><Columns3Icon />Columns</>} wide>
-          {ordered.map((c) => {
-            const i = movable.findIndex((m) => m.key === c.key)
-            return (
-              <div key={c.key}
-                   draggable={!c.pinned}
-                   onDragStart={(e) => { setDragged(c.key); e.dataTransfer.effectAllowed = "move" }}
-                   onDragOver={(e) => { if (dragged && !c.pinned) { e.preventDefault(); setOver(c.key) } }}
-                   onDragLeave={() => setOver((o) => (o === c.key ? null : o))}
-                   onDrop={(e) => {
-                     e.preventDefault()
-                     if (dragged && dragged !== c.key) moveCol(dragged, c.key)
-                     setDragged(null); setOver(null)
-                   }}
-                   onDragEnd={() => { setDragged(null); setOver(null) }}
-                   className={`flex items-center rounded-md
-                               ${dragged === c.key ? "opacity-40" : ""}
-                               ${over === c.key && dragged !== c.key ? "bg-accent ring-1 ring-primary/60" : ""}`}>
-                <span className={`flex w-5 shrink-0 justify-center text-muted-foreground
-                                  ${c.pinned ? "opacity-0" : "cursor-grab active:cursor-grabbing"}`}
-                      aria-hidden>
-                  <GripVerticalIcon className="size-3.5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <Tick label={c.label} disabled={c.pinned}
-                        checked={c.pinned || !prefs.hidden.includes(c.key)}
-                        onChange={() => toggleCol(c.key)}
-                        note={c.pinned ? "pinned" : undefined} />
-                </div>
-                {!c.pinned && (
-                  <span className="flex shrink-0">
-                    {/* Σ: this column's subtotal in the group rows. Only columns that total
-                        have one; the rest keep the space so the arrows line up. */}
-                    {c.total ? (
-                      <Button variant="ghost" size="icon-xs" aria-pressed={subOn(c.key)}
-                              aria-label={`${c.label} subtotal in groups`}
-                              title={subOn(c.key) ? "Subtotal shown in groups" : "Subtotal hidden in groups"}
-                              onClick={() => toggleSub(c.key)}
-                              className={`size-7 max-sm:size-11 ${subOn(c.key) ? "text-primary" : "text-muted-foreground/50"}`}>
-                        <SigmaIcon />
-                      </Button>
-                    ) : <span className="size-7 max-sm:size-11" />}
-                    <Button variant="ghost" size="icon-xs" aria-label={`Move ${c.label} up`}
-                            disabled={i === 0} onClick={() => step(c.key, -1)}
-                            className="size-7 max-sm:size-11">
-                      <ChevronUpIcon />
-                    </Button>
-                    <Button variant="ghost" size="icon-xs" aria-label={`Move ${c.label} down`}
-                            disabled={i === movable.length - 1} onClick={() => step(c.key, 1)}
-                            className="size-7 max-sm:size-11">
-                      <ChevronDownIcon />
-                    </Button>
-                  </span>
-                )}
-              </div>
-            )
-          })}
-          <div className="mt-1 flex justify-end border-t border-border px-1 pt-1.5">
-            <Button variant="ghost" size="xs" disabled={!customised}
-                    onClick={() => saveColumns({ order: defaultOrder, hidden: defaultHidden, nosub: [] })}
-                    className="text-12 font-normal text-muted-foreground">
-              Reset
-            </Button>
-          </div>
-        </Dropdown>
+        {columnsControl}
           </>
         )}
       </div>
@@ -605,7 +574,8 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
 
       {isPhone ? (
         <PhoneRows shown={shown} groups={groups} kept={kept} rowKey={rowKey} onRowClick={onRowClick}
-                   rowClassName={rowClassName} totalRows={totalRows} subOn={subOn} />
+                   rowClassName={rowClassName} totalRows={totalRows} subOn={subOn}
+                   valueWidth={phoneValueWidth} />
       ) : (
       /* No row lines, a quiet rule under the shaded header and over the totals, and no
          hover on the header: the package's table defaults (BS, 2026-09-18). */
@@ -707,9 +677,21 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
   )
 }
 
+/** Which columns make up a phone row, from the columns shown, in their order. */
+function phoneParts<T>(shown: Col<T>[]) {
+  const visible = shown.filter((c) => c.phone !== "hide")
+  const primary = visible.find((c) => c.phone === "primary") ?? visible.find((c) => c.pinned) ?? visible[0]
+  const value = visible.find((c) => c.phone === "value")
+    ?? [...visible].reverse().find((c) => c.align === "right" && c !== primary && !c.phone)
+  const unders = visible.filter((c) => c.phone === "under")
+  const flagged = visible.some((c) => c.phone === "meta")
+  const metas = visible.filter((c) => c !== primary && c !== value && (flagged ? c.phone === "meta" : !c.phone))
+  return { primary, value, unders, metas }
+}
+
 /** The table below 480px: one card per row, the group's subtotal over its rows, and the
  *  total at the end (§ Responsive; UX Designer Decisions (49)). */
-function PhoneRows<T>({ shown, groups, kept, rowKey, onRowClick, rowClassName, totalRows, subOn }: {
+function PhoneRows<T>({ shown, groups, kept, rowKey, onRowClick, rowClassName, totalRows, subOn, valueWidth }: {
   shown: Col<T>[]
   groups: { label: string | null; rows: T[] }[]
   kept: T[]
@@ -718,13 +700,11 @@ function PhoneRows<T>({ shown, groups, kept, rowKey, onRowClick, rowClassName, t
   rowClassName?: (row: T) => string | undefined
   totalRows?: (rows: T[]) => T[]
   subOn: (key: string) => boolean
+  valueWidth?: string
 }) {
-  const visible = shown.filter((c) => c.phone !== "hide")
-  const primary = visible.find((c) => c.phone === "primary") ?? visible.find((c) => c.pinned) ?? visible[0]
-  const value = visible.find((c) => c.phone === "value")
-    ?? [...visible].reverse().find((c) => c.align === "right" && c !== primary && !c.phone)
-  const flagged = visible.some((c) => c.phone === "meta")
-  const metas = visible.filter((c) => c !== primary && c !== value && (flagged ? c.phone === "meta" : !c.phone))
+  const { primary, value, unders, metas } = phoneParts(shown)
+  const columns = valueWidth !== undefined || unders.length > 0
+  const cell = (c: Col<T>, r: T) => c.phoneRender ? c.phoneRender(r) : c.render(r)
   const total = (rows: T[]) => value?.total?.(totalRows ? totalRows(rows) : rows)
 
   return (
@@ -742,20 +722,31 @@ function PhoneRows<T>({ shown, groups, kept, rowKey, onRowClick, rowClassName, t
           )}
           <ul>
             {g.rows.map((r) => {
-              const body = (
-                <>
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="min-w-0 truncate text-15">{primary?.render(r)}</span>
-                    {value && <span className="shrink-0 text-15 tabular-nums">{value.render(r)}</span>}
+              const name = <span className="min-w-0 truncate text-15">{primary && cell(primary, r)}</span>
+              const figure = value && <span className="shrink-0 text-15 tabular-nums">{cell(value, r)}</span>
+              // The separator trails each cell that has content and has another after it, so one
+              // that renders nothing leaves no stray "·", even from inside a component.
+              const second = metas.length > 0 && (
+                <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground empty:hidden
+                                 [&>span:not(:empty):has(~span:not(:empty))]:after:ml-1.5 [&>span:not(:empty):has(~span:not(:empty))]:after:content-['·']">
+                  {metas.map((c) => <span key={c.key} className="min-w-0 empty:hidden">{cell(c, r)}</span>)}
+                </span>
+              )
+              const body = columns ? (
+                // Two columns: the second line wraps inside the left one and never runs under
+                // the figures.
+                <span className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3"
+                      style={valueWidth ? { gridTemplateColumns: `minmax(0,1fr) ${valueWidth}` } : undefined}>
+                  <span className="flex min-w-0 flex-col">{name}{second}</span>
+                  <span className="flex flex-col items-end text-right">
+                    {figure}
+                    {unders.map((c) => <span key={c.key} className="mt-0.5 text-xs tabular-nums empty:hidden">{cell(c, r)}</span>)}
                   </span>
-                  {metas.length > 0 && (
-                    // The separator is drawn between cells that have content, so one that
-                    // renders nothing leaves no stray "·", even from inside a component.
-                    <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground empty:hidden
-                                     [&>span:not(:empty)~span:not(:empty)]:before:mr-1.5 [&>span:not(:empty)~span:not(:empty)]:before:content-['·']">
-                      {metas.map((c) => <span key={c.key} className="min-w-0 empty:hidden">{c.render(r)}</span>)}
-                    </span>
-                  )}
+                </span>
+              ) : (
+                <>
+                  <span className="flex items-baseline justify-between gap-3">{name}{figure}</span>
+                  {second}
                 </>
               )
               return (

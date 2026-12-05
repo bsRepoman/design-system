@@ -96,7 +96,12 @@ type ShellAction = {
   /** Phone header only: draw the 44px icon button with a border and fill, so a creating
    *  action reads as a button beside the bell (UX Designer Decisions (90)). Ghost when unset. */
   outlined?: boolean
+  /** The action is waiting on the viewer (results to review, a sign-in needed): drawn in the
+   *  accent, in the phone header and the desktop bar. */
+  attention?: boolean
 }
+
+const ATTENTION = "border-primary bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:border-primary dark:bg-primary/15"
 
 type ShellProps = {
   brand: { icon: React.ReactNode; name: string; sub?: string; navKey?: string }
@@ -264,7 +269,8 @@ function DesktopFrame(props: ShellProps) {
           <div className="ml-auto flex min-w-0 items-center gap-3">
             {headerRight}
             {headerAction && (
-              <Button variant="outline" onClick={headerAction.onClick}>
+              <Button variant="outline" onClick={headerAction.onClick}
+                      className={headerAction.attention ? ATTENTION : undefined}>
                 <headerAction.icon />{headerAction.label}
               </Button>
             )}
@@ -332,8 +338,10 @@ function PhoneFrame(props: ShellProps) {
           {period && !periodDrops && <span ref={periodBox} className="ml-1.5 shrink-0">{period}</span>}
           <span ref={spacer} className="min-w-0 flex-1" />
           {headerAction && (
-            <Button variant={headerAction.outlined ? "outline" : "ghost"} size="icon" aria-label={headerAction.label}
-                    onClick={headerAction.onClick} className="size-11 shrink-0 [&_svg:not([class*='size-'])]:size-[22px]">
+            <Button variant={headerAction.outlined || headerAction.attention ? "outline" : "ghost"} size="icon"
+                    aria-label={headerAction.label} onClick={headerAction.onClick}
+                    className={cn("size-11 shrink-0 [&_svg:not([class*='size-'])]:size-[22px]",
+                                  headerAction.attention && ATTENTION)}>
               <headerAction.icon />
             </Button>
           )}

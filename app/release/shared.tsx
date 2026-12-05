@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { ArchiveIcon, PencilIcon, PlusIcon } from "lucide-react"
+import { ArchiveIcon, InboxIcon, PencilIcon, PlusIcon, SettingsIcon } from "lucide-react"
 
 import { AppVersionCard } from "@/components/ui/app-version-card"
 import { AppearanceCard } from "@/components/ui/appearance-card"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { type Col, DataTable, type Grouping } from "@/components/ui/data-table"
 import { Dialog, DialogBar, DialogBody, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { LabeledField } from "@/components/ui/labeled-field"
@@ -93,6 +94,7 @@ export function ListsPage() {
   const [tab, setTab] = React.useState("vendors")
   const [open, setOpen] = React.useState<string | null>(null)
   return (
+    <div className="flex flex-col gap-4"><PhoneRowsDemo />
     <Card className="gap-0 py-0">
       <LineTabs value={tab} onValueChange={setTab} tabs={LISTS}
                 right={<Button variant="ghost" size="icon-sm" aria-label="Add"><PlusIcon /></Button>}>
@@ -109,6 +111,56 @@ export function ListsPage() {
       </LineTabs>
       {open && <EditorDialog name={open} onClose={() => setOpen(null)} />}
     </Card>
+    </div>
+  )
+}
+
+/** v0.8.0: tappable messages, and phone rows with labelled figures that follow the column
+ *  order, a column under the value, a phone-only blank, and a reserved right column. */
+type Month = { month: string; rent: number; charges: number; expenses: number; statement: number; delta: number }
+const MONTHS8: Month[] = [
+  { month: "November", rent: 4890, charges: -1737.28, expenses: -48.5, statement: 3104.22, delta: -12.4 },
+  { month: "October", rent: 3581.82, charges: -1293.44, expenses: -48.5, statement: 2239.88, delta: 0 },
+  { month: "September", rent: 4512, charges: -1530.93, expenses: 0, statement: 2981.07, delta: 158 },
+]
+const usd = (n: number) => (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2 })
+const labelled = (key: "rent" | "charges" | "expenses", label: string): Col<Month> => ({
+  key, label, align: "right", render: (r) => usd(r[key]),
+  phoneRender: (r) => r[key] === 0 ? null : <span className="whitespace-nowrap">{label} {usd(r[key])}</span>,
+})
+const COLS8: Col<Month>[] = [
+  { key: "month", label: "Month", pinned: true, render: (r) => r.month },
+  labelled("rent", "Rent"), labelled("charges", "Charges"), labelled("expenses", "Expenses"),
+  { key: "statement", label: "Statement", align: "right", phone: "value", render: (r) => usd(r.statement),
+    total: (rs) => usd(rs.reduce((a, r) => a + r.statement, 0)) },
+  { key: "delta", label: "Delta", align: "right", phone: "under", render: (r) => r.delta === 0 ? "✓ agrees" : usd(r.delta),
+    phoneRender: (r) => r.delta === 0 ? null : <span className={r.delta < 0 ? "text-destructive" : "text-positive"}>{usd(r.delta)}</span> },
+]
+const NO_GROUPS: Grouping<Month>[] = []
+
+function PhoneRowsDemo() {
+  const [open, setOpen] = React.useState(false)
+  return (
+    <div className="flex flex-col gap-3">
+      <Message tone="error" onClick={() => toast.info("Opens August")}>
+        <b className="block font-semibold">August disputed with True North</b>$86.00 against you
+      </Message>
+      <Message icon={InboxIcon} onClick={() => toast.info("Opens November")}>
+        <b className="block font-semibold">November is new</b>$12.40 against you
+      </Message>
+      <Card className="gap-0 py-0">
+        <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+          <h2 className="flex-1 font-semibold">Statements</h2>
+          <Button variant="outline" size="icon-sm" aria-label="Table controls" aria-expanded={open}
+                  className="max-[479px]:size-11" onClick={() => setOpen((o) => !o)}><SettingsIcon /></Button>
+        </div>
+        <div className={open ? "pt-3" : undefined}>
+          <DataTable rows={MONTHS8} cols={COLS8} groupings={NO_GROUPS} noun="statement" controlsOpen={open}
+                     defaultSort={{ key: "month", dir: "desc" }} rowKey={(r) => r.month}
+                     prefsKey="release-demo.phone-rows" phoneValueWidth="6.75rem" onRowClick={() => {}} />
+        </div>
+      </Card>
+    </div>
   )
 }
 
@@ -116,7 +168,7 @@ export function SettingsPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <AppearanceCard theme={theme} />
-      <AppVersionCard info={{ version: "v0.7.0", commit: "059f7cb0000", built: "2026-12-04T19:00:00Z" }} />
+      <AppVersionCard info={{ version: "v0.8.0", commit: "5074205", built: "2026-12-05T20:00:00Z" }} />
     </div>
   )
 }

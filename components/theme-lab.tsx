@@ -25,8 +25,10 @@ const presets = [
 const colors = [
   { value: "neutral", label: "Neutral", swatch: "oklch(0.205 0 0)" },
   { value: "blue", label: "Blue", swatch: "oklch(0.55 0.19 258)" },
-  { value: "green", label: "Green", swatch: "oklch(0.55 0.16 150)" },
+  { value: "green", label: "Green", swatch: "oklch(0.54 0.148 150)" },
+  { value: "teal", label: "Teal", swatch: "oklch(0.54 0.092 205)" },
   { value: "violet", label: "Violet", swatch: "oklch(0.55 0.2 300)" },
+  { value: "magenta", label: "Magenta", swatch: "oklch(0.55 0.19 340)" },
   { value: "rose", label: "Rose", swatch: "oklch(0.55 0.21 20)" },
 ] as const
 

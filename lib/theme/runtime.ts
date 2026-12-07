@@ -14,8 +14,10 @@
 export const ACCENTS = [
   { key: "neutral", label: "Neutral", swatch: "oklch(0.205 0 0)" },
   { key: "blue", label: "Blue", swatch: "oklch(0.55 0.19 258)" },
-  { key: "green", label: "Green", swatch: "oklch(0.55 0.16 150)" },
+  { key: "green", label: "Green", swatch: "oklch(0.54 0.148 150)" },
+  { key: "teal", label: "Teal", swatch: "oklch(0.54 0.092 205)" },
   { key: "violet", label: "Violet", swatch: "oklch(0.55 0.2 300)" },
+  { key: "magenta", label: "Magenta", swatch: "oklch(0.55 0.19 340)" },
   // Rose is deliberately absent: hue 20 against --destructive at 27 makes a primary
   // button and a delete warning indistinguishable in a swatch. (The design system's
   // tokens still define it for theme-lab; it is simply not offered to users.)

@@ -43,6 +43,18 @@
   --color-positive: var(--positive);
   --color-info: var(--info);
   --color-caution: var(--caution);
+  --color-info-surface: var(--info-surface);
+  --color-info-border: var(--info-border);
+  --color-positive-surface: var(--positive-surface);
+  --color-positive-border: var(--positive-border);
+  --color-caution-surface: var(--caution-surface);
+  --color-caution-border: var(--caution-border);
+  --color-destructive-text: var(--destructive-text);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-destructive-border: var(--destructive-border);
+  --color-note: var(--note);
+  --color-note-surface: var(--note-surface);
+  --color-note-border: var(--note-border);
   --color-series-past-1: var(--series-past-1);
   --color-series-past-2: var(--series-past-2);
   --color-series-past-3: var(--series-past-3);
@@ -111,6 +123,24 @@
      colour (that is --destructive). Measured as 11px text on its own 14% tint: 4.75:1 on
      white, 7.72:1 on the dark card. */
   --caution: oklch(0.52 0.15 50);
+  /* The status palette (UX Designer Decisions (136), v0.10.0): each tone is its colour (icon
+     and title), a -surface fill and a -border, shared by Message, Toast and Badge. Fixed:
+     none move with the accent. --note is the grey tone for tips and hints. --destructive-text
+     is red for text and icons: --destructive measures 4.43:1 on the off-white page, this
+     5.69:1. Measured as a title on its own surface: info 5.13, success 4.78, warning 4.85,
+     error 5.07, note 16.6:1. The border is decorative, not a control's boundary. */
+  --info-surface: oklch(0.94 0.028 258);
+  --info-border: oklch(0.82 0.08 258);
+  --positive-surface: oklch(0.94 0.045 150);
+  --positive-border: oklch(0.82 0.08 150);
+  --caution-surface: oklch(0.94 0.033 50);
+  --caution-border: oklch(0.82 0.08 50);
+  --destructive-text: oklch(0.52 0.20 27);
+  --destructive-surface: oklch(0.94 0.03 27);
+  --destructive-border: oklch(0.82 0.08 27);
+  --note: var(--foreground);
+  --note-surface: oklch(0.94 0 0);
+  --note-border: oklch(0.82 0 0);
   /* THE LINK FALLBACK. A link colour is SEMANTIC, so it never derives from
      --primary: --primary in this base theme is a near-black neutral and neutral
      is the DEFAULT accent, so a --primary-derived link would ship looking
@@ -176,6 +206,20 @@
   --positive: oklch(0.74 0.17 150);
   --info: oklch(0.72 0.16 258);
   --caution: oklch(0.78 0.14 60);
+  /* Title on its own surface: info 5.95, success 6.87, warning 7.37, error 6.17,
+     note 14.43:1. */
+  --info-surface: oklch(0.27 0.045 258);
+  --info-border: oklch(0.42 0.09 258);
+  --positive-surface: oklch(0.27 0.045 150);
+  --positive-border: oklch(0.42 0.09 150);
+  --caution-surface: oklch(0.27 0.045 50);
+  --caution-border: oklch(0.42 0.09 50);
+  --destructive-text: oklch(0.74 0.16 22);
+  --destructive-surface: oklch(0.27 0.045 27);
+  --destructive-border: oklch(0.42 0.09 27);
+  --note: var(--foreground);
+  --note-surface: oklch(0.27 0 0);
+  --note-border: oklch(0.42 0 0);
   /* THE LINK FALLBACK -- see :root for why it is not --primary-derived. Each
      named accent below overrides it; a neutral accent falls back to this, and
      hue 258 is the blue accent's own hue so blue needs no override.
@@ -289,8 +333,11 @@ html.dark[data-color="blue"] {
   --nav-sheet-accent: oklch(0.33 0.04 258);
 }
 
+/* Green's --primary was oklch(0.55 0.16 150): outside sRGB, so the browser clipped it and
+   --primary-foreground on it measured 4.29:1 (card #27). 0.54 / 0.148 is in gamut, 4.55:1
+   in the browser, and looks the same (UX Designer Decisions (136), v0.10.0). */
 html[data-color="green"] {
-  --primary: oklch(0.55 0.16 150);
+  --primary: oklch(0.54 0.148 150);
   --primary-foreground: oklch(0.985 0 0);
   --ring: oklch(0.7 0.12 150);
   --chart-1: oklch(0.75 0.13 150);
@@ -298,7 +345,7 @@ html[data-color="green"] {
   --chart-3: oklch(0.55 0.16 150);
   --chart-4: oklch(0.45 0.15 150);
   --chart-5: oklch(0.35 0.13 150);
-  --sidebar-primary: oklch(0.55 0.16 150);
+  --sidebar-primary: oklch(0.54 0.148 150);
   --sidebar-ring: oklch(0.7 0.12 150);
   /* Accent-derived link, chroma GAMUT-FITTED: hue 150 at blue's chroma falls
      outside sRGB at these lightnesses, so the browser would clip it and render
@@ -355,6 +402,72 @@ html.dark[data-color="violet"] {
   --link-active: oklch(0.86 0.08 300);
   --nav-sheet: oklch(0.27 0.03 300);
   --nav-sheet-accent: oklch(0.33 0.04 300);
+}
+
+/* Teal and Magenta, added in v0.10.0 (UX Designer Decisions (136)). Every chroma is
+   gamut-fitted, so each renders as written. Teal is muted by nature: hue 205 holds only
+   0.092 chroma at button lightness, and sits at L 0.54 because L 0.55 gave 4.45:1.
+   Measured in the browser 2026-12-06, --primary-foreground on --primary:
+   teal 4.63:1, dark 7.92:1; links 5.38, 7.65, 9.89:1 on --background, 7.58, 10.06,
+   12.17:1 on the dark --card.
+   magenta 5.16:1, dark 7.10:1; links 6.11, 8.72, 11.06:1 and 6.71, 9.05, 11.24:1.
+   Hover goes LIGHTER in dark, as in .dark. */
+html[data-color="teal"] {
+  --primary: oklch(0.54 0.092 205);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.7 0.119 205);
+  --chart-1: oklch(0.75 0.128 205);
+  --chart-2: oklch(0.65 0.111 205);
+  --chart-3: oklch(0.54 0.092 205);
+  --chart-4: oklch(0.45 0.076 205);
+  --chart-5: oklch(0.35 0.059 205);
+  --sidebar-primary: oklch(0.54 0.092 205);
+  --sidebar-ring: oklch(0.7 0.119 205);
+  --link: oklch(0.50 0.085 205);
+  --link-hover: oklch(0.42 0.071 205);
+  --link-active: oklch(0.36 0.061 205);
+  --nav-sheet-accent: oklch(0.94 0.045 205);
+}
+html.dark[data-color="teal"] {
+  --primary: oklch(0.72 0.122 205);
+  --primary-foreground: oklch(0.18 0.03 205);
+  --ring: oklch(0.6 0.102 205);
+  --sidebar-primary: oklch(0.72 0.122 205);
+  --sidebar-ring: oklch(0.6 0.102 205);
+  --link: oklch(0.72 0.122 205);
+  --link-hover: oklch(0.80 0.136 205);
+  --link-active: oklch(0.86 0.11 205);
+  --nav-sheet: oklch(0.27 0.03 205);
+  --nav-sheet-accent: oklch(0.33 0.04 205);
+}
+
+html[data-color="magenta"] {
+  --primary: oklch(0.55 0.19 340);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.7 0.14 340);
+  --chart-1: oklch(0.75 0.15 340);
+  --chart-2: oklch(0.65 0.18 340);
+  --chart-3: oklch(0.55 0.2 340);
+  --chart-4: oklch(0.45 0.18 340);
+  --chart-5: oklch(0.35 0.15 340);
+  --sidebar-primary: oklch(0.55 0.19 340);
+  --sidebar-ring: oklch(0.7 0.14 340);
+  --link: oklch(0.50 0.16 340);
+  --link-hover: oklch(0.42 0.17 340);
+  --link-active: oklch(0.36 0.156 340);
+  --nav-sheet-accent: oklch(0.94 0.04 340);
+}
+html.dark[data-color="magenta"] {
+  --primary: oklch(0.72 0.16 340);
+  --primary-foreground: oklch(0.18 0.03 340);
+  --ring: oklch(0.6 0.16 340);
+  --sidebar-primary: oklch(0.72 0.16 340);
+  --sidebar-ring: oklch(0.6 0.16 340);
+  --link: oklch(0.72 0.16 340);
+  --link-hover: oklch(0.80 0.14 340);
+  --link-active: oklch(0.86 0.102 340);
+  --nav-sheet: oklch(0.27 0.03 340);
+  --nav-sheet-accent: oklch(0.33 0.04 340);
 }
 
 html[data-color="rose"] {

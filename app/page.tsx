@@ -517,8 +517,10 @@ export default function Home() {
                 {[
                   ["neutral", "oklch(0.205 0 0)"],
                   ["blue", "oklch(0.55 0.19 258)"],
-                  ["green", "oklch(0.55 0.16 150)"],
+                  ["green", "oklch(0.54 0.148 150)"],
+                  ["teal", "oklch(0.54 0.092 205)"],
                   ["violet", "oklch(0.55 0.2 300)"],
+                  ["magenta", "oklch(0.55 0.19 340)"],
                 ].map(([key, swatch]) => (
                   <RadioGroupCard key={key} value={key} aria-label={key} className="size-9">
                     <span

@@ -5,6 +5,7 @@ import { ArchiveIcon, ClipboardPasteIcon, InboxIcon, PencilIcon, PlusIcon, Setti
 
 import { AppVersionCard } from "@/components/ui/app-version-card"
 import { AppearanceCard } from "@/components/ui/appearance-card"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { type Col, DataTable, type Grouping } from "@/components/ui/data-table"
@@ -178,10 +179,33 @@ const COLS8: Col<Month>[] = [
 ]
 const NO_GROUPS: Grouping<Month>[] = []
 
+/** The five status tones (UX Designer Decisions (136)), each as a Message and a Badge. */
+function StatusTones() {
+  const tones = [
+    ["info", "info", "Receipts are matched overnight."],
+    ["success", "success", "Expense submitted. It is in review with Finance."],
+    ["warning", "warning", "The AI isn't sure of this total. Check it against the receipt."],
+    ["error", "error", "Couldn't save. Your changes are still here."],
+    ["note", "note", "Tip: drop a receipt on any row to attach it."],
+  ] as const
+  return (
+    <div className="flex flex-col gap-2">
+      {tones.map(([tone, badge, words]) => (
+        <div key={tone} className="flex items-start gap-2">
+          <Message tone={tone} className="flex-1">{words}</Message>
+          <Badge variant={badge} className="mt-3 capitalize">{tone}</Badge>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function PhoneRowsDemo() {
   const [open, setOpen] = React.useState(false)
   return (
     <div className="flex flex-col gap-3">
+      <Message tone="action" icon={InboxIcon} onClick={() => toast.info("Opens Review")}>4 expenses to review</Message>
+      <StatusTones />
       <Message tone="error" onClick={() => toast.info("Opens August")}>
         <b className="block font-semibold">August disputed with True North</b>$86.00 against you
       </Message>

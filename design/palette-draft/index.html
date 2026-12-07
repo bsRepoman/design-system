@@ -1,0 +1,374 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Palette draft — accents and status</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:0;padding:28px;background:oklch(0.975 0 0);color:oklch(0.145 0 0)}
+h1{font-size:22px;margin:0 0 4px} h2{font-size:18px;margin:36px 0 4px} h3{font-size:14px;margin:22px 0 8px;color:oklch(0.45 0 0);text-transform:uppercase;letter-spacing:.04em}
+h4{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px} h4 i{width:16px;height:16px;border-radius:50%;display:inline-block}
+small{color:oklch(0.556 0 0);font-weight:400} .lede{color:oklch(0.45 0 0);max-width:780px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px}
+.acc,.tone{background:white;border:1px solid oklch(0.89 0 0);border-radius:12px;padding:16px}
+.rej{opacity:.72}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:8px;overflow:hidden;border:1px solid oklch(0.89 0 0)}
+.pane{padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.light{background:oklch(0.975 0 0)} .dark{background:oklch(0.205 0 0);color:oklch(0.985 0 0)}
+button{border:0;border-radius:8px;padding:6px 14px;font:500 13px system-ui}
+a{text-decoration:underline;font-weight:500} .nav{padding:4px 10px;border-radius:6px;font-size:13px}
+dl{display:grid;grid-template-columns:auto auto;gap:2px 12px;margin:12px 0 6px;font-size:12.5px} dt{color:oklch(0.45 0 0)} dd{margin:0}
+.pass{color:oklch(0.45 0.13 150)} .fail{color:oklch(0.52 0.2 27)}
+code{font:11.5px ui-monospace,monospace;background:oklch(0.95 0 0);padding:1px 4px;border-radius:4px;color:oklch(0.3 0 0)}
+.note{font-size:12.5px;color:oklch(0.4 0 0);margin:8px 0 0}
+.msg{display:flex;gap:8px;border:1px solid;border-radius:8px;padding:8px 10px;width:100%;box-sizing:border-box}
+.msg b{font-size:13px} .msg p{margin:2px 0 0;font-size:12.5px} .ic{font-weight:700;width:14px}
+.badge{border:1px solid;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:500}
+.tok{font-size:12px;border-collapse:collapse;margin-top:8px} .tok td,.tok th{padding:2px 8px 2px 0;text-align:left}
+.act{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;border-radius:12px;padding:12px 14px;font-size:13.5px}
+.find{background:white;border:1px solid oklch(0.89 0 0);border-radius:12px;padding:6px 18px;max-width:900px} .find li{margin:8px 0}
+</style></head><body>
+<h1>Palette draft — new accents, a status palette and an action notice</h1>
+<p class="lede">Draft for review, 2026-12-06. Nothing here is in the package. Every swatch is a real token value and every
+ratio is computed from it (WCAG 2, after clipping to sRGB the way a browser does). Light panels sit on the page
+background <code>oklch(0.975 0 0)</code>; dark panels on the card <code>oklch(0.205 0 0)</code>. "Distance" is OKLab ΔE×100:
+the closest pair we ship today, Blue and Violet, is 13.6, so that is the bar for "looks like its own colour".</p>
+
+<h2>Found while measuring</h2>
+<ul class="find">
+<li><b>Card #27 has a near-free fix.</b> Green's <code>oklch(0.55 0.16 150)</code> is outside sRGB, gets clipped, and white text on it measures 4.48:1 (the card recorded 4.29:1). Fitting chroma to 0.15 alone gets only 4.51:1, too thin; <code>oklch(0.54 0.148 150)</code> measures 4.73:1 and looks the same. Every button ratio here was spot-checked in the browser and matched within 0.02.</li>
+<li><b>Red text fails since v0.5.12.</b> <code>--destructive</code> measures 4.43:1 on the off-white page (it was 4.76:1 on white).</li>
+<li><b>Light <code>--positive</code> and <code>--caution</code> are slightly outside sRGB.</b> Their stored contrast notes still hold after clipping, but the tokens don't render as written.</li>
+</ul>
+
+<h2>1 · Accents</h2>
+<p class="lede">Each accent has to carry a white-text primary button, a link in both themes and the phone-nav tint, and stay clear of the four fixed status colours. Two of the Outlook-style hues pass; the rest fail on distance.</p>
+<h3>Proposed additions</h3><div class="grid"><div class="acc"><h4><i style="background:oklch(0.55 0.093 205)"></i>Teal <small>hue 205</small></h4>
+      <div class="pair">
+        <div class="pane light">
+          <button style="background:oklch(0.55 0.093 205);color:white">Save</button>
+          <a style="color:oklch(0.5 0.085 205)">View receipt</a>
+          <span class="nav" style="background:oklch(0.94 0.045 205)">Expenses</span>
+        </div>
+        <div class="pane dark">
+          <button style="background:oklch(0.72 0.122 205);color:oklch(0.18 0.03 205)">Save</button>
+          <a style="color:oklch(0.72 0.122 205)">View receipt</a>
+          <span class="nav" style="background:oklch(0.33 0.04 205);color:white">Expenses</span>
+        </div>
+      </div>
+      <dl>
+        <dt>Button text, light</dt><dd><b class="pass">4.66:1</b></dd>
+        <dt>Button text, dark</dt><dd><b class="pass">7.9:1</b></dd>
+        <dt>Link on page, light</dt><dd><b class="pass">5.37:1</b></dd>
+        <dt>Link on card, dark</dt><dd><b class="pass">7.57:1</b></dd>
+        <dt>Nearest accent</dt><dd>Green · 12.2</dd><dt>Nearest status colour</dt><dd>positive · 12.6</dd>
+      </dl>
+      <code>oklch(0.55 0.093 205)</code></div><div class="acc"><h4><i style="background:oklch(0.55 0.19 340)"></i>Magenta <small>hue 340</small></h4>
+      <div class="pair">
+        <div class="pane light">
+          <button style="background:oklch(0.55 0.19 340);color:white">Save</button>
+          <a style="color:oklch(0.5 0.16 340)">View receipt</a>
+          <span class="nav" style="background:oklch(0.94 0.04 340)">Expenses</span>
+        </div>
+        <div class="pane dark">
+          <button style="background:oklch(0.72 0.1615 340);color:oklch(0.18 0.03 340)">Save</button>
+          <a style="color:oklch(0.72 0.16 340)">View receipt</a>
+          <span class="nav" style="background:oklch(0.33 0.04 340);color:white">Expenses</span>
+        </div>
+      </div>
+      <dl>
+        <dt>Button text, light</dt><dd><b class="pass">5.4:1</b></dd>
+        <dt>Button text, dark</dt><dd><b class="pass">7.06:1</b></dd>
+        <dt>Link on page, light</dt><dd><b class="pass">6.11:1</b></dd>
+        <dt>Link on card, dark</dt><dd><b class="pass">6.69:1</b></dd>
+        <dt>Nearest accent</dt><dd>Violet · 13.0</dd><dt>Nearest status colour</dt><dd>delete red · 18.4</dd>
+      </dl>
+      <code>oklch(0.55 0.19 340)</code></div></div>
+<h3>Today's four</h3><div class="grid"><div class="acc"><h4><i style="background:oklch(0.205 0 0)"></i>Neutral <small>hue 0</small></h4>
+      <div class="pair">
+        <div class="pane light">
+          <button style="background:oklch(0.205 0 0);color:white">Save</button>
+          <a style="color:oklch(0.5 0.16 258)">View receipt</a>
+          <span class="nav" style="background:oklch(0.95 0 0)">Expenses</span>
+        </div>
+        <div class="pane dark">
+          <button style="background:oklch(0.922 0 0);color:oklch(0.205 0 0)">Save</button>
+          <a style="color:oklch(0.72 0.16 258)">View receipt</a>
+          <span class="nav" style="background:oklch(0.33 0 0);color:white">Expenses</span>
+        </div>
+      </div>
+      <dl>
+        <dt>Button text, light</dt><dd><b class="pass">17.16:1</b></dd>
+        <dt>Button text, dark</dt><dd><b class="pass">14.22:1</b></dd>
+        <dt>Link on page, light</dt><dd><b class="pass">5.69:1</b></dd>
+        <dt>Link on card, dark</dt><dd><b class="pass">7.07:1</b></dd>
+        
+      </dl>
+      <code>oklch(0.205 0 0)</code></div><div class="acc"><h4><i style="background:oklch(0.55 0.19 258)"></i>Blue <small>hue 258</small></h4>
+      <div class="pair">
+        <div class="pane light">
+          <button style="background:oklch(0.55 0.19 258);color:white">Save</button>
+          <a style="color:oklch(0.5 0.16 258)">View receipt</a>
+          <span class="nav" style="background:oklch(0.94 0.028 258)">Expenses</span>
+        </div>
+        <div class="pane dark">
+          <button style="background:oklch(0.72 0.146 258);color:oklch(0.18 0.03 258)">Save</button>
+          <a style="color:oklch(0.72 0.146 258)">View receipt</a>
+          <span class="nav" style="background:oklch(0.33 0.04 258);color:white">Expenses</span>
+        </div>
+      </div>
+      <dl>
+        <dt>Button text, light</dt><dd><b class="pass">4.98:1</b></dd>
+        <dt>Button text, dark</dt><dd><b class="pass">7.54:1</b></dd>
+        <dt>Link on page, light</dt><dd><b class="pass">5.69:1</b></dd>
+        <dt>Link on card, dark</dt><dd><b class="pass">7.18:1</b></dd>
+        <dt>Nearest accent</dt><dd>Violet · 13.6</dd><dt>Nearest status colour</dt><dd>info · 5.8</dd>
+      </dl>
+      <code>oklch(0.55 0.19 258)</code></div><div class="acc"><h4><i style="background:oklch(0.54 0.148 150)"></i>Green <small>hue 150</small></h4>
+      <div class="pair">
+        <div class="pane light">
+          <button style="background:oklch(0.54 0.148 150);color:white">Save</button>
+          <a style="color:oklch(0.5 0.13 150)">View receipt</a>
+          <span class="nav" style="background:oklch(0.94 0.045 150)">Expenses</span>
+        </div>
+        <div class="pane dark">
+          <button style="background:oklch(0.72 0.136 150);color:oklch(0.18 0.03 150)">Save</button>
+          <a style="color:oklch(0.72 0.13 150)">View receipt</a>
+          <span class="nav" style="background:oklch(0.33 0.04 150);color:white">Expenses</span>
+        </div>
+      </div>
+      <dl>
+        <dt>Button text, light</dt><dd><b class="pass">4.73:1</b></dd>
+        <dt>Button text, dark</dt><dd><b class="pass">7.96:1</b></dd>
+        <dt>Link on page, light</dt><dd><b class="pass">5.26:1</b></dd>
+        <dt>Link on card, dark</dt><dd><b class="pass">7.61:1</b></dd>
+        <dt>Nearest accent</dt><dd>Teal · 12.2</dd><dt>Nearest status colour</dt><dd>positive · 4.1</dd>
+      </dl>
+      <code>oklch(0.54 0.148 150)</code><p class="note">Today: <code>oklch(0.55 0.16 150)</code> is outside sRGB, so the browser clips it and white text measures <b class="fail">4.48:1</b>. Chroma fitted to 0.148 clears it with no visible change. This is card #27.</p></div><div class="acc"><h4><i style="background:oklch(0.55 0.19 300)"></i>Violet <small>hue 300</small></h4>
+      <div class="pair">
+        <div class="pane light">
+          <button style="background:oklch(0.55 0.19 300);color:white">Save</button>
+          <a style="color:oklch(0.5 0.16 300)">View receipt</a>
+          <span class="nav" style="background:oklch(0.94 0.033 300)">Expenses</span>
+        </div>
+        <div class="pane dark">
+          <button style="background:oklch(0.72 0.1615 300);color:oklch(0.18 0.03 300)">Save</button>
+          <a style="color:oklch(0.72 0.16 300)">View receipt</a>
+          <span class="nav" style="background:oklch(0.33 0.04 300);color:white">Expenses</span>
+        </div>
+      </div>
+      <dl>
+        <dt>Button text, light</dt><dd><b class="pass">5.3:1</b></dd>
+        <dt>Button text, dark</dt><dd><b class="pass">7.19:1</b></dd>
+        <dt>Link on page, light</dt><dd><b class="pass">6.01:1</b></dd>
+        <dt>Link on card, dark</dt><dd><b class="pass">6.82:1</b></dd>
+        <dt>Nearest accent</dt><dd>Magenta · 13.0</dd><dt>Nearest status colour</dt><dd>info · 13.8</dd>
+      </dl>
+      <code>oklch(0.55 0.19 300)</code></div></div>
+<h3>Considered and rejected</h3><div class="grid"><div class="acc rej"><h4><i style="background:oklch(0.55 0.107 228)"></i>Sky <small>hue 228</small></h4>
+      <div class="pair">
+        <div class="pane light">
+          <button style="background:oklch(0.55 0.107 228);color:white">Save</button>
+          <a style="color:oklch(0.5 0.097 228)">View receipt</a>
+          <span class="nav" style="background:oklch(0.94 0.036 228)">Expenses</span>
+        </div>
+        <div class="pane dark">
+          <button style="background:oklch(0.72 0.14 228);color:oklch(0.18 0.03 228)">Save</button>
+          <a style="color:oklch(0.72 0.14 228)">View receipt</a>
+          <span class="nav" style="background:oklch(0.33 0.04 228);color:white">Expenses</span>
+        </div>
+      </div>
+      <dl>
+        <dt>Button text, light</dt><dd><b class="pass">4.72:1</b></dd>
+        <dt>Button text, dark</dt><dd><b class="pass">7.8:1</b></dd>
+        <dt>Link on page, light</dt><dd><b class="pass">5.44:1</b></dd>
+        <dt>Link on card, dark</dt><dd><b class="pass">7.45:1</b></dd>
+        <dt>Nearest accent</dt><dd>Teal · 4.2</dd><dt>Nearest status colour</dt><dd>info · 9.9</dd>
+      </dl>
+      <code>oklch(0.55 0.107 228)</code><p class="note">Sits between Blue and the new Teal; under 12 from both.</p></div><div class="acc rej"><h4><i style="background:oklch(0.55 0.19 278)"></i>Indigo <small>hue 278</small></h4>
+      <div class="pair">
+        <div class="pane light">
+          <button style="background:oklch(0.55 0.19 278);color:white">Save</button>
+          <a style="color:oklch(0.5 0.16 278)">View receipt</a>
+          <span class="nav" style="background:oklch(0.94 0.028 278)">Expenses</span>
+        </div>
+        <div class="pane dark">
+          <button style="background:oklch(0.72 0.147 278);color:oklch(0.18 0.03 278)">Save</button>
+          <a style="color:oklch(0.72 0.147 278)">View receipt</a>
+          <span class="nav" style="background:oklch(0.33 0.04 278);color:white">Expenses</span>
+        </div>
+      </div>
+      <dl>
+        <dt>Button text, light</dt><dd><b class="pass">5.16:1</b></dd>
+        <dt>Button text, dark</dt><dd><b class="pass">7.37:1</b></dd>
+        <dt>Link on page, light</dt><dd><b class="pass">5.87:1</b></dd>
+        <dt>Link on card, dark</dt><dd><b class="pass">7.0:1</b></dd>
+        <dt>Nearest accent</dt><dd>Blue · 6.6</dd><dt>Nearest status colour</dt><dd>info · 8.4</dd>
+      </dl>
+      <code>oklch(0.55 0.19 278)</code><p class="note">6.6 from Blue and 7.3 from Violet: reads as one of them.</p></div><div class="acc rej"><h4><i style="background:oklch(0.55 0.157 45)"></i>Orange <small>hue 45</small></h4>
+      <div class="pair">
+        <div class="pane light">
+          <button style="background:oklch(0.55 0.157 45);color:white">Save</button>
+          <a style="color:oklch(0.5 0.143 45)">View receipt</a>
+          <span class="nav" style="background:oklch(0.94 0.032 45)">Expenses</span>
+        </div>
+        <div class="pane dark">
+          <button style="background:oklch(0.72 0.1615 45);color:oklch(0.18 0.03 45)">Save</button>
+          <a style="color:oklch(0.72 0.16 45)">View receipt</a>
+          <span class="nav" style="background:oklch(0.33 0.04 45);color:white">Expenses</span>
+        </div>
+      </div>
+      <dl>
+        <dt>Button text, light</dt><dd><b class="pass">5.18:1</b></dd>
+        <dt>Button text, dark</dt><dd><b class="pass">7.19:1</b></dd>
+        <dt>Link on page, light</dt><dd><b class="pass">5.93:1</b></dd>
+        <dt>Link on card, dark</dt><dd><b class="pass">6.83:1</b></dd>
+        <dt>Nearest accent</dt><dd>Magenta · 18.9</dd><dt>Nearest status colour</dt><dd>caution · 3.4</dd>
+      </dl>
+      <code>oklch(0.55 0.157 45)</code><p class="note">3.3 from the caution colour: a primary button would look like a warning.</p></div><div class="acc rej"><h4><i style="background:oklch(0.55 0.05 250)"></i>Slate <small>hue 250</small></h4>
+      <div class="pair">
+        <div class="pane light">
+          <button style="background:oklch(0.55 0.05 250);color:white">Save</button>
+          <a style="color:oklch(0.5 0.05 250)">View receipt</a>
+          <span class="nav" style="background:oklch(0.94 0.02 250)">Expenses</span>
+        </div>
+        <div class="pane dark">
+          <button style="background:oklch(0.72 0.0425 250);color:oklch(0.18 0.0125 250)">Save</button>
+          <a style="color:oklch(0.72 0.05 250)">View receipt</a>
+          <span class="nav" style="background:oklch(0.33 0.018000000000000002 250);color:white">Expenses</span>
+        </div>
+      </div>
+      <dl>
+        <dt>Button text, light</dt><dd><b class="pass">4.83:1</b></dd>
+        <dt>Button text, dark</dt><dd><b class="pass">7.61:1</b></dd>
+        <dt>Link on page, light</dt><dd><b class="pass">5.56:1</b></dd>
+        <dt>Link on card, dark</dt><dd><b class="pass">7.25:1</b></dd>
+        <dt>Nearest accent</dt><dd>Teal · 6.8</dd><dt>Nearest status colour</dt><dd>info · 12.1</dd>
+      </dl>
+      <code>oklch(0.55 0.05 250)</code><p class="note">6.8 from Teal; pick one of the two if a quiet colour is wanted instead.</p></div><div class="acc rej"><h4><i style="background:oklch(0.55 0.21 20)"></i>Rose <small>hue 20</small></h4>
+      <div class="pair">
+        <div class="pane light">
+          <button style="background:oklch(0.55 0.21 20);color:white">Save</button>
+          <a style="color:oklch(0.5 0.16 20)">View receipt</a>
+          <span class="nav" style="background:oklch(0.94 0.03 20)">Expenses</span>
+        </div>
+        <div class="pane dark">
+          <button style="background:oklch(0.72 0.174 20);color:oklch(0.18 0.03 20)">Save</button>
+          <a style="color:oklch(0.72 0.16 20)">View receipt</a>
+          <span class="nav" style="background:oklch(0.33 0.04 20);color:white">Expenses</span>
+        </div>
+      </div>
+      <dl>
+        <dt>Button text, light</dt><dd><b class="pass">5.42:1</b></dd>
+        <dt>Button text, dark</dt><dd><b class="pass">7.05:1</b></dd>
+        <dt>Link on page, light</dt><dd><b class="pass">6.08:1</b></dd>
+        <dt>Link on card, dark</dt><dd><b class="pass">6.72:1</b></dd>
+        <dt>Nearest accent</dt><dd>Magenta · 13.8</dd><dt>Nearest status colour</dt><dd>delete red · 5.3</dd>
+      </dl>
+      <code>oklch(0.55 0.21 20)</code><p class="note">Already rejected: 5.3 from the delete red.</p></div></div>
+
+<h2>2 · Status palette</h2>
+<p class="lede">Four tones, each a set of three tokens used by <code>Message</code>, <code>Toast</code> and <code>Badge</code> alike:
+the colour (icon and title), a fill and a border. Body text stays the normal text colour. Fixed: none of these move with the accent.
+The border is decorative (the icon and fill carry the meaning), so it is not held to 3:1.</p>
+<div class="grid"><div class="tone"><h4>Info <small></small></h4>
+      <div class="pair"><div class="pane light"><div class="msg" style="background:oklch(0.94 0.028 258);border-color:oklch(0.82 0.08 258)"><span class="ic" style="color:oklch(0.5 0.16 258)">ⓘ</span><div><b style="color:oklch(0.5 0.16 258)">Receipts are matched overnight</b><p style="color:oklch(0.145 0 0)">New uploads show here by morning.</p></div></div><span class="badge" style="background:oklch(0.94 0.028 258);color:oklch(0.5 0.16 258);border-color:oklch(0.82 0.08 258)">Info</span></div>
+      <div class="pane dark"><div class="msg" style="background:oklch(0.27 0.045 258);border-color:oklch(0.42 0.09 258)"><span class="ic" style="color:oklch(0.72 0.16 258)">ⓘ</span><div><b style="color:oklch(0.72 0.16 258)">Receipts are matched overnight</b><p style="color:oklch(0.985 0 0)">New uploads show here by morning.</p></div></div><span class="badge" style="background:oklch(0.27 0.045 258);color:oklch(0.72 0.16 258);border-color:oklch(0.42 0.09 258)">Info</span></div></div><dl>
+      <dt>Title on fill, light</dt><dd><b class="pass">5.13:1</b></dd>
+      <dt>Body on fill, light</dt><dd><b class="pass">16.61:1</b></dd>
+      <dt>Title on fill, dark</dt><dd><b class="pass">5.95:1</b></dd>
+      <dt>Body on fill, dark</dt><dd><b class="pass">14.45:1</b></dd>
+      <dt>Colour as text on page</dt><dd><b class="pass">5.69:1</b> · dark card <b class="pass">7.07:1</b></dd>
+    </dl><table class="tok"><tr><th></th><th>light</th><th>dark</th></tr>
+      <tr><td>--info</td><td><code>oklch(0.5 0.16 258)</code></td><td><code>oklch(0.72 0.16 258)</code></td></tr>
+      <tr><td>--info-surface</td><td><code>oklch(0.94 0.028 258)</code></td><td><code>oklch(0.27 0.045 258)</code></td></tr>
+      <tr><td>--info-border</td><td><code>oklch(0.82 0.08 258)</code></td><td><code>oklch(0.42 0.09 258)</code></td></tr></table></div><div class="tone"><h4>Success <small></small></h4>
+      <div class="pair"><div class="pane light"><div class="msg" style="background:oklch(0.94 0.045 150);border-color:oklch(0.82 0.08 150)"><span class="ic" style="color:oklch(0.5 0.14 150)">✓</span><div><b style="color:oklch(0.5 0.14 150)">Expense submitted</b><p style="color:oklch(0.145 0 0)">It is in review with Finance.</p></div></div><span class="badge" style="background:oklch(0.94 0.045 150);color:oklch(0.5 0.14 150);border-color:oklch(0.82 0.08 150)">Success</span></div>
+      <div class="pane dark"><div class="msg" style="background:oklch(0.27 0.045 150);border-color:oklch(0.42 0.09 150)"><span class="ic" style="color:oklch(0.74 0.17 150)">✓</span><div><b style="color:oklch(0.74 0.17 150)">Expense submitted</b><p style="color:oklch(0.985 0 0)">It is in review with Finance.</p></div></div><span class="badge" style="background:oklch(0.27 0.045 150);color:oklch(0.74 0.17 150);border-color:oklch(0.42 0.09 150)">Success</span></div></div><dl>
+      <dt>Title on fill, light</dt><dd><b class="pass">4.78:1</b></dd>
+      <dt>Body on fill, light</dt><dd><b class="pass">16.86:1</b></dd>
+      <dt>Title on fill, dark</dt><dd><b class="pass">6.87:1</b></dd>
+      <dt>Body on fill, dark</dt><dd><b class="pass">14.21:1</b></dd>
+      <dt>Colour as text on page</dt><dd><b class="pass">5.22:1</b> · dark card <b class="pass">8.3:1</b></dd>
+    </dl><table class="tok"><tr><th></th><th>light</th><th>dark</th></tr>
+      <tr><td>--positive</td><td><code>oklch(0.5 0.14 150)</code></td><td><code>oklch(0.74 0.17 150)</code></td></tr>
+      <tr><td>--positive-surface</td><td><code>oklch(0.94 0.045 150)</code></td><td><code>oklch(0.27 0.045 150)</code></td></tr>
+      <tr><td>--positive-border</td><td><code>oklch(0.82 0.08 150)</code></td><td><code>oklch(0.42 0.09 150)</code></td></tr></table><p class="note">Light <code>oklch(0.5 0.14 150)</code> is just outside sRGB and renders clipped; the numbers above are the clipped colour, as the browser draws it.</p></div><div class="tone"><h4>Warning <small></small></h4>
+      <div class="pair"><div class="pane light"><div class="msg" style="background:oklch(0.94 0.033 50);border-color:oklch(0.82 0.08 50)"><span class="ic" style="color:oklch(0.52 0.15 50)">!</span><div><b style="color:oklch(0.52 0.15 50)">The AI isn't sure of this total</b><p style="color:oklch(0.145 0 0)">Check it against the receipt before you submit.</p></div></div><span class="badge" style="background:oklch(0.94 0.033 50);color:oklch(0.52 0.15 50);border-color:oklch(0.82 0.08 50)">Warning</span></div>
+      <div class="pane dark"><div class="msg" style="background:oklch(0.27 0.045 50);border-color:oklch(0.42 0.09 50)"><span class="ic" style="color:oklch(0.78 0.14 60)">!</span><div><b style="color:oklch(0.78 0.14 60)">The AI isn't sure of this total</b><p style="color:oklch(0.985 0 0)">Check it against the receipt before you submit.</p></div></div><span class="badge" style="background:oklch(0.27 0.045 50);color:oklch(0.78 0.14 60);border-color:oklch(0.42 0.09 50)">Warning</span></div></div><dl>
+      <dt>Title on fill, light</dt><dd><b class="pass">4.85:1</b></dd>
+      <dt>Body on fill, light</dt><dd><b class="pass">16.48:1</b></dd>
+      <dt>Title on fill, dark</dt><dd><b class="pass">7.37:1</b></dd>
+      <dt>Body on fill, dark</dt><dd><b class="pass">14.6:1</b></dd>
+      <dt>Colour as text on page</dt><dd><b class="pass">5.42:1</b> · dark card <b class="pass">8.65:1</b></dd>
+    </dl><table class="tok"><tr><th></th><th>light</th><th>dark</th></tr>
+      <tr><td>--caution</td><td><code>oklch(0.52 0.15 50)</code></td><td><code>oklch(0.78 0.14 60)</code></td></tr>
+      <tr><td>--caution-surface</td><td><code>oklch(0.94 0.033 50)</code></td><td><code>oklch(0.27 0.045 50)</code></td></tr>
+      <tr><td>--caution-border</td><td><code>oklch(0.82 0.08 50)</code></td><td><code>oklch(0.42 0.09 50)</code></td></tr></table><p class="note">Light <code>oklch(0.52 0.15 50)</code> is just outside sRGB and renders clipped; the numbers above are the clipped colour, as the browser draws it.</p></div><div class="tone"><h4>Neutral <small>tips and hints: no status, looks the same under every accent</small></h4>
+      <div class="pair"><div class="pane light"><div class="msg" style="background:oklch(0.94 0.0 0);border-color:oklch(0.82 0.0 0)"><span class="ic" style="color:oklch(0.145 0 0)">✦</span><div><b style="color:oklch(0.145 0 0)">Tip: drop a receipt on any row</b><p style="color:oklch(0.145 0 0)">It attaches to that expense without opening it.</p></div></div><span class="badge" style="background:oklch(0.94 0.0 0);color:oklch(0.145 0 0);border-color:oklch(0.82 0.0 0)">Neutral</span></div>
+      <div class="pane dark"><div class="msg" style="background:oklch(0.27 0.0 0);border-color:oklch(0.42 0.0 0)"><span class="ic" style="color:oklch(0.985 0 0)">✦</span><div><b style="color:oklch(0.985 0 0)">Tip: drop a receipt on any row</b><p style="color:oklch(0.985 0 0)">It attaches to that expense without opening it.</p></div></div><span class="badge" style="background:oklch(0.27 0.0 0);color:oklch(0.985 0 0);border-color:oklch(0.42 0.0 0)">Neutral</span></div></div><dl>
+      <dt>Title on fill, light</dt><dd><b class="pass">16.6:1</b></dd>
+      <dt>Body on fill, light</dt><dd><b class="pass">16.6:1</b></dd>
+      <dt>Title on fill, dark</dt><dd><b class="pass">14.43:1</b></dd>
+      <dt>Body on fill, dark</dt><dd><b class="pass">14.43:1</b></dd>
+      <dt>Colour as text on page</dt><dd><b class="pass">18.41:1</b> · dark card <b class="pass">17.16:1</b></dd>
+    </dl><table class="tok"><tr><th></th><th>light</th><th>dark</th></tr>
+      <tr><td>--note</td><td><code>oklch(0.145 0 0)</code></td><td><code>oklch(0.985 0 0)</code></td></tr>
+      <tr><td>--note-surface</td><td><code>oklch(0.94 0.0 0)</code></td><td><code>oklch(0.27 0.0 0)</code></td></tr>
+      <tr><td>--note-border</td><td><code>oklch(0.82 0.0 0)</code></td><td><code>oklch(0.42 0.0 0)</code></td></tr></table></div><div class="tone"><h4>Error <small></small></h4>
+      <div class="pair"><div class="pane light"><div class="msg" style="background:oklch(0.94 0.03 27);border-color:oklch(0.82 0.08 27)"><span class="ic" style="color:oklch(0.52 0.2 27)">✕</span><div><b style="color:oklch(0.52 0.2 27)">Couldn't save</b><p style="color:oklch(0.145 0 0)">The connection dropped. Your changes are still here.</p></div></div><span class="badge" style="background:oklch(0.94 0.03 27);color:oklch(0.52 0.2 27);border-color:oklch(0.82 0.08 27)">Error</span></div>
+      <div class="pane dark"><div class="msg" style="background:oklch(0.27 0.045 27);border-color:oklch(0.42 0.09 27)"><span class="ic" style="color:oklch(0.74 0.16 22)">✕</span><div><b style="color:oklch(0.74 0.16 22)">Couldn't save</b><p style="color:oklch(0.985 0 0)">The connection dropped. Your changes are still here.</p></div></div><span class="badge" style="background:oklch(0.27 0.045 27);color:oklch(0.74 0.16 22);border-color:oklch(0.42 0.09 27)">Error</span></div></div><dl>
+      <dt>Title on fill, light</dt><dd><b class="pass">5.07:1</b></dd>
+      <dt>Body on fill, light</dt><dd><b class="pass">16.44:1</b></dd>
+      <dt>Title on fill, dark</dt><dd><b class="pass">6.17:1</b></dd>
+      <dt>Body on fill, dark</dt><dd><b class="pass">14.66:1</b></dd>
+      <dt>Colour as text on page</dt><dd><b class="pass">5.68:1</b> · dark card <b class="pass">7.22:1</b></dd>
+    </dl><table class="tok"><tr><th></th><th>light</th><th>dark</th></tr>
+      <tr><td>--destructive</td><td><code>oklch(0.52 0.2 27)</code></td><td><code>oklch(0.74 0.16 22)</code></td></tr>
+      <tr><td>--destructive-surface</td><td><code>oklch(0.94 0.03 27)</code></td><td><code>oklch(0.27 0.045 27)</code></td></tr>
+      <tr><td>--destructive-border</td><td><code>oklch(0.82 0.08 27)</code></td><td><code>oklch(0.42 0.09 27)</code></td></tr></table><p class="note">Today <code>--destructive</code> is <code>oklch(0.577 0.245 27.325)</code>: <b class="fail">4.43:1</b> on the page since v0.5.12 moved the background off white, and <b class="fail">3.96:1</b> on this fill. Proposed: <code>oklch(0.52 0.2 27)</code> for text and icons. The delete button fill can keep today's red (white on it: <b class="pass">4.76:1</b>).</p></div></div>
+<h3>Today, for comparison: three components, three recipes</h3><div class="pair"><div class="pane light">
+  <div class="msg" style="background:color-mix(in oklab, oklch(0.5 0.16 258) 10%, transparent);border-color:transparent"><span class="ic" style="color:oklch(0.5 0.16 258)">ⓘ</span><div><b>Message, info</b><p>10% tint, no border</p></div></div>
+  <div class="msg" style="background:color-mix(in oklab, oklch(0.5 0.14 150) 14%, white);border-color:color-mix(in oklab, oklch(0.5 0.14 150) 40%, transparent)"><span class="ic" style="color:oklch(0.5 0.14 150)">✓</span><div><b>Toast, success</b><p>14% mix, 40% ring</p></div></div>
+  <span class="badge" style="background:color-mix(in oklab, oklch(0.577 0.245 27.325) 10%, transparent);color:oklch(0.577 0.245 27.325);border-color:transparent">Badge, error</span>
+</div></div>
+
+<h2>3 · Action notice</h2>
+<p class="lede">Not a status: a notice that sends you somewhere to act, such as "4 expenses to review" (UX Decision 95). It takes the
+accent, at today's recipe from the Expense System's phone banner: a 10% accent fill, a 35% accent ring, the icon and chevron in the
+accent, the label in the normal text colour. It moves with the accent on purpose, like the count badge on the Review nav item.
+Icons are non-text, so they owe 3:1. Shown under all six accents; dark panels sit on the page, where the phone banner sits.</p>
+<div class="grid"><div class="acc"><h4><i style="background:oklch(0.205 0 0)"></i>Neutral</h4>
+      <div class="pair"><div class="pane light"><div class="act" style="background:color-mix(in srgb, oklch(0.205 0 0) 10%, oklch(0.975 0 0));box-shadow:inset 0 0 0 1px color-mix(in srgb, oklch(0.205 0 0) 35%, oklch(0.975 0 0))"><span style="color:oklch(0.205 0 0)">▭</span><b style="color:oklch(0.145 0 0)">4 expenses to review</b><span style="color:oklch(0.205 0 0);margin-left:auto">›</span></div></div>
+      <div class="pane dark" style="background:oklch(0.145 0 0)"><div class="act" style="background:color-mix(in srgb, oklch(0.922 0 0) 10%, oklch(0.145 0 0));box-shadow:inset 0 0 0 1px color-mix(in srgb, oklch(0.922 0 0) 35%, oklch(0.145 0 0))"><span style="color:oklch(0.922 0 0)">▭</span><b style="color:oklch(0.985 0 0)">4 expenses to review</b><span style="color:oklch(0.922 0 0);margin-left:auto">›</span></div></div></div>
+      <dl><dt>Label on fill, light</dt><dd><b class="pass">15.08:1</b></dd>
+      <dt>Icon on fill, light</dt><dd><b class="pass">13.66:1</b></dd>
+      <dt>Label on fill, dark</dt><dd><b class="pass">15.63:1</b></dd>
+      <dt>Icon on fill, dark</dt><dd><b class="pass">12.95:1</b></dd></dl></div><div class="acc"><h4><i style="background:oklch(0.55 0.19 258)"></i>Blue</h4>
+      <div class="pair"><div class="pane light"><div class="act" style="background:color-mix(in srgb, oklch(0.55 0.19 258) 10%, oklch(0.975 0 0));box-shadow:inset 0 0 0 1px color-mix(in srgb, oklch(0.55 0.19 258) 35%, oklch(0.975 0 0))"><span style="color:oklch(0.55 0.19 258)">▭</span><b style="color:oklch(0.145 0 0)">4 expenses to review</b><span style="color:oklch(0.55 0.19 258);margin-left:auto">›</span></div></div>
+      <div class="pane dark" style="background:oklch(0.145 0 0)"><div class="act" style="background:color-mix(in srgb, oklch(0.72 0.146 258) 10%, oklch(0.145 0 0));box-shadow:inset 0 0 0 1px color-mix(in srgb, oklch(0.72 0.146 258) 35%, oklch(0.145 0 0))"><span style="color:oklch(0.72 0.146 258)">▭</span><b style="color:oklch(0.985 0 0)">4 expenses to review</b><span style="color:oklch(0.72 0.146 258);margin-left:auto">›</span></div></div></div>
+      <dl><dt>Label on fill, light</dt><dd><b class="pass">16.18:1</b></dd>
+      <dt>Icon on fill, light</dt><dd><b class="pass">4.07:1</b></dd>
+      <dt>Label on fill, dark</dt><dd><b class="pass">16.83:1</b></dd>
+      <dt>Icon on fill, dark</dt><dd><b class="pass">7.04:1</b></dd></dl></div><div class="acc"><h4><i style="background:oklch(0.54 0.148 150)"></i>Green</h4>
+      <div class="pair"><div class="pane light"><div class="act" style="background:color-mix(in srgb, oklch(0.54 0.148 150) 10%, oklch(0.975 0 0));box-shadow:inset 0 0 0 1px color-mix(in srgb, oklch(0.54 0.148 150) 35%, oklch(0.975 0 0))"><span style="color:oklch(0.54 0.148 150)">▭</span><b style="color:oklch(0.145 0 0)">4 expenses to review</b><span style="color:oklch(0.54 0.148 150);margin-left:auto">›</span></div></div>
+      <div class="pane dark" style="background:oklch(0.145 0 0)"><div class="act" style="background:color-mix(in srgb, oklch(0.72 0.136 150) 10%, oklch(0.145 0 0));box-shadow:inset 0 0 0 1px color-mix(in srgb, oklch(0.72 0.136 150) 35%, oklch(0.145 0 0))"><span style="color:oklch(0.72 0.136 150)">▭</span><b style="color:oklch(0.985 0 0)">4 expenses to review</b><span style="color:oklch(0.72 0.136 150);margin-left:auto">›</span></div></div></div>
+      <dl><dt>Label on fill, light</dt><dd><b class="pass">16.21:1</b></dd>
+      <dt>Icon on fill, light</dt><dd><b class="pass">3.89:1</b></dd>
+      <dt>Label on fill, dark</dt><dd><b class="pass">16.75:1</b></dd>
+      <dt>Icon on fill, dark</dt><dd><b class="pass">7.43:1</b></dd></dl></div><div class="acc"><h4><i style="background:oklch(0.55 0.19 300)"></i>Violet</h4>
+      <div class="pair"><div class="pane light"><div class="act" style="background:color-mix(in srgb, oklch(0.55 0.19 300) 10%, oklch(0.975 0 0));box-shadow:inset 0 0 0 1px color-mix(in srgb, oklch(0.55 0.19 300) 35%, oklch(0.975 0 0))"><span style="color:oklch(0.55 0.19 300)">▭</span><b style="color:oklch(0.145 0 0)">4 expenses to review</b><span style="color:oklch(0.55 0.19 300);margin-left:auto">›</span></div></div>
+      <div class="pane dark" style="background:oklch(0.145 0 0)"><div class="act" style="background:color-mix(in srgb, oklch(0.72 0.1615 300) 10%, oklch(0.145 0 0));box-shadow:inset 0 0 0 1px color-mix(in srgb, oklch(0.72 0.1615 300) 35%, oklch(0.145 0 0))"><span style="color:oklch(0.72 0.1615 300)">▭</span><b style="color:oklch(0.985 0 0)">4 expenses to review</b><span style="color:oklch(0.72 0.1615 300);margin-left:auto">›</span></div></div></div>
+      <dl><dt>Label on fill, light</dt><dd><b class="pass">16.19:1</b></dd>
+      <dt>Icon on fill, light</dt><dd><b class="pass">4.32:1</b></dd>
+      <dt>Label on fill, dark</dt><dd><b class="pass">16.89:1</b></dd>
+      <dt>Icon on fill, dark</dt><dd><b class="pass">6.7:1</b></dd></dl></div><div class="acc"><h4><i style="background:oklch(0.55 0.093 205)"></i>Teal</h4>
+      <div class="pair"><div class="pane light"><div class="act" style="background:color-mix(in srgb, oklch(0.55 0.093 205) 10%, oklch(0.975 0 0));box-shadow:inset 0 0 0 1px color-mix(in srgb, oklch(0.55 0.093 205) 35%, oklch(0.975 0 0))"><span style="color:oklch(0.55 0.093 205)">▭</span><b style="color:oklch(0.145 0 0)">4 expenses to review</b><span style="color:oklch(0.55 0.093 205);margin-left:auto">›</span></div></div>
+      <div class="pane dark" style="background:oklch(0.145 0 0)"><div class="act" style="background:color-mix(in srgb, oklch(0.72 0.122 205) 10%, oklch(0.145 0 0));box-shadow:inset 0 0 0 1px color-mix(in srgb, oklch(0.72 0.122 205) 35%, oklch(0.145 0 0))"><span style="color:oklch(0.72 0.122 205)">▭</span><b style="color:oklch(0.985 0 0)">4 expenses to review</b><span style="color:oklch(0.72 0.122 205);margin-left:auto">›</span></div></div></div>
+      <dl><dt>Label on fill, light</dt><dd><b class="pass">16.26:1</b></dd>
+      <dt>Icon on fill, light</dt><dd><b class="pass">3.82:1</b></dd>
+      <dt>Label on fill, dark</dt><dd><b class="pass">16.87:1</b></dd>
+      <dt>Icon on fill, dark</dt><dd><b class="pass">7.44:1</b></dd></dl></div><div class="acc"><h4><i style="background:oklch(0.55 0.19 340)"></i>Magenta</h4>
+      <div class="pair"><div class="pane light"><div class="act" style="background:color-mix(in srgb, oklch(0.55 0.19 340) 10%, oklch(0.975 0 0));box-shadow:inset 0 0 0 1px color-mix(in srgb, oklch(0.55 0.19 340) 35%, oklch(0.975 0 0))"><span style="color:oklch(0.55 0.19 340)">▭</span><b style="color:oklch(0.145 0 0)">4 expenses to review</b><span style="color:oklch(0.55 0.19 340);margin-left:auto">›</span></div></div>
+      <div class="pane dark" style="background:oklch(0.145 0 0)"><div class="act" style="background:color-mix(in srgb, oklch(0.72 0.1615 340) 10%, oklch(0.145 0 0));box-shadow:inset 0 0 0 1px color-mix(in srgb, oklch(0.72 0.1615 340) 35%, oklch(0.145 0 0))"><span style="color:oklch(0.72 0.1615 340)">▭</span><b style="color:oklch(0.985 0 0)">4 expenses to review</b><span style="color:oklch(0.72 0.1615 340);margin-left:auto">›</span></div></div></div>
+      <dl><dt>Label on fill, light</dt><dd><b class="pass">16.03:1</b></dd>
+      <dt>Icon on fill, light</dt><dd><b class="pass">4.36:1</b></dd>
+      <dt>Label on fill, dark</dt><dd><b class="pass">16.97:1</b></dd>
+      <dt>Icon on fill, dark</dt><dd><b class="pass">6.59:1</b></dd></dl></div></div>
+</body></html>

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
-import { CircleCheckIcon, InfoIcon, OctagonXIcon, XIcon } from "lucide-react"
+import { AlertTriangleIcon, CircleCheckIcon, InfoIcon, OctagonXIcon, XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { useIsPhone } from "@/hooks/use-phone"
@@ -29,7 +29,7 @@ const LIMIT = 3
 
 const manager = ToastPrimitive.createToastManager()
 
-type ToastKind = "success" | "error" | "info"
+type ToastKind = "success" | "error" | "info" | "warning"
 
 interface ToastOptions {
   /** A second line, if one is truly needed. */
@@ -68,22 +68,25 @@ const toast = {
   success: (title: React.ReactNode, options?: ToastOptions) => show("success", title, options),
   error: (title: React.ReactNode, options?: ToastOptions) => show("error", title, options),
   info: (title: React.ReactNode, options?: ToastOptions) => show("info", title, options),
+  warning: (title: React.ReactNode, options?: ToastOptions) => show("warning", title, options),
   /** Closes one toast, or all of them with no id. */
   close: (id?: string) => manager.close(id),
 }
 
-/** Each kind tints the surface with its own colour (UX Designer Decisions (69)): a light mix
- *  into the popover, a matching ring, the text unchanged, so it reads in both themes. */
+/** Each kind takes its status tone's fill and border (UX Designer Decisions (69), (136)), the
+ *  same as Message and Badge, with the text unchanged, so it reads in both themes. */
 const TINTS: Record<ToastKind, string> = {
-  success: "bg-[color-mix(in_oklab,var(--positive)_14%,var(--popover))] ring-positive/40",
-  error: "bg-[color-mix(in_oklab,var(--destructive)_14%,var(--popover))] ring-destructive/40",
-  info: "bg-[color-mix(in_oklab,var(--info)_14%,var(--popover))] ring-info/40",
+  success: "bg-positive-surface ring-positive-border",
+  error: "bg-destructive-surface ring-destructive-border",
+  info: "bg-info-surface ring-info-border",
+  warning: "bg-caution-surface ring-caution-border",
 }
 
 const ICONS: Record<ToastKind, React.ReactNode> = {
   success: <CircleCheckIcon className="size-4 text-positive" />,
-  error: <OctagonXIcon className="size-4 text-destructive" />,
+  error: <OctagonXIcon className="size-4 text-destructive-text" />,
   info: <InfoIcon className="size-4 text-info" />,
+  warning: <AlertTriangleIcon className="size-4 text-caution" />,
 }
 
 function ToastList() {
@@ -111,7 +114,8 @@ function ToastList() {
       <span className="mt-0.5 shrink-0">{ICONS[(t.type as ToastKind) ?? "info"] ?? ICONS.info}</span>
       <div className="min-w-0 flex-1">
         <ToastPrimitive.Title className="text-sm leading-5 font-medium" />
-        <ToastPrimitive.Description className="text-sm leading-5 text-muted-foreground" />
+        {/* The normal text colour: grey measured 3.9:1 on the light tone fills ((136)). */}
+        <ToastPrimitive.Description className="text-sm leading-5 text-foreground" />
       </div>
       <ToastPrimitive.Action
         className={cn(

@@ -158,6 +158,7 @@ function ExpensesPage({ onAdd, viewKey }: { onAdd: () => void; viewKey: string }
           <Button size="xs" variant="outline" onClick={() => toast.success("Saved “Furnace filters”")}>Saved</Button>
           <Button size="xs" variant="outline" onClick={() => toast.success("Deleted “Mulch”", { undo: () => toast.info("Restored “Mulch”") })}>Delete, with Undo</Button>
           <Button size="xs" variant="outline" onClick={() => toast.error("Couldn't save. The server didn't answer.")}>Error</Button>
+          <Button size="xs" variant="outline" onClick={() => toast.warning("The AI isn't sure of this total")}>Warning</Button>
           <Button size="xs" variant="outline" onClick={() => ["Electric", "Mulch", "Flight to PIT", "Snow plowing 11/12"].forEach((d) => toast.success(`Accepted “${d}”`))}>Four at once</Button>
         </div>
         {state === "loading" && <div className="flex flex-col gap-2 p-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-9" />)}</div>}

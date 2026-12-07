@@ -49,7 +49,6 @@
   --color-positive-border: var(--positive-border);
   --color-caution-surface: var(--caution-surface);
   --color-caution-border: var(--caution-border);
-  --color-destructive-text: var(--destructive-text);
   --color-destructive-surface: var(--destructive-surface);
   --color-destructive-border: var(--destructive-border);
   --color-note: var(--note);
@@ -64,6 +63,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -72,6 +72,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -96,13 +97,27 @@
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
+  /* The Primary button's hover moves its fill AWAY from its text, so contrast rises on hover
+     (UX Designer Decisions (137)). The old 80% fade lightened every coloured accent under
+     white text to 3.27-3.71:1. Each accent sets its own, 0.08 lightness darker in light and
+     lighter in dark. Neutral in light keeps the fade: near-black going blacker barely shows,
+     and white on it measures 9.33:1 hovered. */
+  --primary-hover: color-mix(in oklab, var(--primary) 80%, transparent);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  /* Darkened in v0.10.0 (was 0.577 0.245 27.325, 4.43:1 as text on the off-white page,
+     under AA): every red in the package is text, an icon or a tint behind red text (the
+     destructive Button is a soft tint, not a solid fill), so the token is set for text.
+     5.69:1 on the page. */
+  --destructive: oklch(0.52 0.20 27);
+  /* The delete Button's label on hover, the same rule as --primary-hover (UX (137)): the fill
+     deepens from 10% to 20%, so the label moves 0.07 away from it. 5.39:1 on the page, 5.77
+     on a card; the unchanged red measured 4.03:1. Fixed, like every status colour. */
+  --destructive-hover: oklch(0.45 0.18 27);
   --border: oklch(0.89 0 0);
   /* For a control identified by its border alone. --border stays decorative;
      anything that is the sole boundary of an interactive element uses this,
@@ -125,17 +140,16 @@
   --caution: oklch(0.52 0.15 50);
   /* The status palette (UX Designer Decisions (136), v0.10.0): each tone is its colour (icon
      and title), a -surface fill and a -border, shared by Message, Toast and Badge. Fixed:
-     none move with the accent. --note is the grey tone for tips and hints. --destructive-text
-     is red for text and icons: --destructive measures 4.43:1 on the off-white page, this
-     5.69:1. Measured as a title on its own surface: info 5.13, success 4.78, warning 4.85,
-     error 5.07, note 16.6:1. The border is decorative, not a control's boundary. */
+     none move with the accent. --note is the grey tone for tips and hints. The error tone's
+     colour is --destructive itself. Measured as a title on its own surface: info 5.13,
+     success 4.78, warning 4.85, error 5.07, note 16.6:1. The border is decorative, not a
+     control's boundary. */
   --info-surface: oklch(0.94 0.028 258);
   --info-border: oklch(0.82 0.08 258);
   --positive-surface: oklch(0.94 0.045 150);
   --positive-border: oklch(0.82 0.08 150);
   --caution-surface: oklch(0.94 0.033 50);
   --caution-border: oklch(0.82 0.08 50);
-  --destructive-text: oklch(0.52 0.20 27);
   --destructive-surface: oklch(0.94 0.03 27);
   --destructive-border: oklch(0.82 0.08 27);
   --note: var(--foreground);
@@ -193,6 +207,7 @@
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
+  --primary-hover: oklch(1 0 0);
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
@@ -200,7 +215,9 @@
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: oklch(0.74 0.16 22);
+  /* Fill 20% to 30% on hover: 5.86:1 on the page, 5.08 on a card (the unchanged red 4.15). */
+  --destructive-hover: oklch(0.80 0.13 22);
   --border: oklch(1 0 0 / 10%);
   --border-strong: oklch(0.62 0 0);
   --positive: oklch(0.74 0.17 150);
@@ -214,7 +231,6 @@
   --positive-border: oklch(0.42 0.09 150);
   --caution-surface: oklch(0.27 0.045 50);
   --caution-border: oklch(0.42 0.09 50);
-  --destructive-text: oklch(0.74 0.16 22);
   --destructive-surface: oklch(0.27 0.045 27);
   --destructive-border: oklch(0.42 0.09 27);
   --note: var(--foreground);
@@ -312,6 +328,7 @@ html[data-preset="rhea"] {
    hue 258, so blue and neutral share one link colour. */
 html[data-color="blue"] {
   --primary: oklch(0.55 0.19 258);
+  --primary-hover: oklch(0.47 0.19 258);
   --primary-foreground: oklch(0.985 0 0);
   --ring: oklch(0.7 0.13 258);
   --chart-1: oklch(0.75 0.14 258);
@@ -325,6 +342,7 @@ html[data-color="blue"] {
 }
 html.dark[data-color="blue"] {
   --primary: oklch(0.72 0.16 258);
+  --primary-hover: oklch(0.80 0.16 258);
   --primary-foreground: oklch(0.18 0.03 258);
   --ring: oklch(0.6 0.15 258);
   --sidebar-primary: oklch(0.72 0.16 258);
@@ -338,6 +356,7 @@ html.dark[data-color="blue"] {
    in the browser, and looks the same (UX Designer Decisions (136), v0.10.0). */
 html[data-color="green"] {
   --primary: oklch(0.54 0.148 150);
+  --primary-hover: oklch(0.46 0.148 150);
   --primary-foreground: oklch(0.985 0 0);
   --ring: oklch(0.7 0.12 150);
   --chart-1: oklch(0.75 0.13 150);
@@ -359,6 +378,7 @@ html[data-color="green"] {
 }
 html.dark[data-color="green"] {
   --primary: oklch(0.72 0.15 150);
+  --primary-hover: oklch(0.80 0.15 150);
   --primary-foreground: oklch(0.18 0.03 150);
   --ring: oklch(0.6 0.14 150);
   --sidebar-primary: oklch(0.72 0.15 150);
@@ -373,6 +393,7 @@ html.dark[data-color="green"] {
 
 html[data-color="violet"] {
   --primary: oklch(0.55 0.2 300);
+  --primary-hover: oklch(0.47 0.2 300);
   --primary-foreground: oklch(0.985 0 0);
   --ring: oklch(0.7 0.14 300);
   --chart-1: oklch(0.75 0.15 300);
@@ -391,6 +412,7 @@ html[data-color="violet"] {
 }
 html.dark[data-color="violet"] {
   --primary: oklch(0.72 0.17 300);
+  --primary-hover: oklch(0.80 0.17 300);
   --primary-foreground: oklch(0.18 0.03 300);
   --ring: oklch(0.6 0.16 300);
   --sidebar-primary: oklch(0.72 0.17 300);
@@ -414,6 +436,7 @@ html.dark[data-color="violet"] {
    Hover goes LIGHTER in dark, as in .dark. */
 html[data-color="teal"] {
   --primary: oklch(0.54 0.092 205);
+  --primary-hover: oklch(0.46 0.092 205);
   --primary-foreground: oklch(0.985 0 0);
   --ring: oklch(0.7 0.119 205);
   --chart-1: oklch(0.75 0.128 205);
@@ -430,6 +453,7 @@ html[data-color="teal"] {
 }
 html.dark[data-color="teal"] {
   --primary: oklch(0.72 0.122 205);
+  --primary-hover: oklch(0.80 0.122 205);
   --primary-foreground: oklch(0.18 0.03 205);
   --ring: oklch(0.6 0.102 205);
   --sidebar-primary: oklch(0.72 0.122 205);
@@ -443,6 +467,7 @@ html.dark[data-color="teal"] {
 
 html[data-color="magenta"] {
   --primary: oklch(0.55 0.19 340);
+  --primary-hover: oklch(0.47 0.19 340);
   --primary-foreground: oklch(0.985 0 0);
   --ring: oklch(0.7 0.14 340);
   --chart-1: oklch(0.75 0.15 340);
@@ -459,6 +484,7 @@ html[data-color="magenta"] {
 }
 html.dark[data-color="magenta"] {
   --primary: oklch(0.72 0.16 340);
+  --primary-hover: oklch(0.80 0.16 340);
   --primary-foreground: oklch(0.18 0.03 340);
   --ring: oklch(0.6 0.16 340);
   --sidebar-primary: oklch(0.72 0.16 340);
@@ -472,6 +498,7 @@ html.dark[data-color="magenta"] {
 
 html[data-color="rose"] {
   --primary: oklch(0.55 0.21 20);
+  --primary-hover: oklch(0.47 0.21 20);
   --primary-foreground: oklch(0.985 0 0);
   --ring: oklch(0.7 0.14 20);
   --chart-1: oklch(0.75 0.15 20);
@@ -490,6 +517,7 @@ html[data-color="rose"] {
 }
 html.dark[data-color="rose"] {
   --primary: oklch(0.72 0.18 20);
+  --primary-hover: oklch(0.80 0.18 20);
   --primary-foreground: oklch(0.18 0.03 20);
   --ring: oklch(0.6 0.17 20);
   --sidebar-primary: oklch(0.72 0.18 20);

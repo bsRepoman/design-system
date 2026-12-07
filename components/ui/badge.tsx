@@ -9,23 +9,26 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
+        default: "bg-primary text-primary-foreground [a]:hover:bg-primary-hover",
         secondary:
           "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         destructive:
-          "border-destructive-border bg-destructive-surface text-destructive-text focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+          "border-destructive-border bg-destructive-surface text-destructive focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         // The status tones (UX Designer Decisions (136)): the same fill, border and colour as
         // Message and Toast. `error` is `destructive` under its status name.
         info: "border-info-border bg-info-surface text-info",
         success: "border-positive-border bg-positive-surface text-positive",
         warning: "border-caution-border bg-caution-surface text-caution",
-        error: "border-destructive-border bg-destructive-surface text-destructive-text",
+        error: "border-destructive-border bg-destructive-surface text-destructive",
         note: "border-note-border bg-note-surface text-note",
+        // Outline and ghost keep the text colour on hover, like Button's: grey text on the grey
+        // hover fill measured 4.35:1 (UX Designer Decisions (137)).
         outline:
-          "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
+          "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-foreground",
         ghost:
-          "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
-        link: "text-primary underline-offset-4 hover:underline",
+          "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50",
+        // The link colours, like Button's link variant (UX Designer Decisions (137)).
+        link: "text-link underline-offset-4 hover:text-link-hover hover:underline",
       },
     },
     defaultVariants: {

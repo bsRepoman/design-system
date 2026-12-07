@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en" data-color="neutral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Button hover states</title>
+<!-- The package's real tokens, copied in from dist/tokens.css (v0.10.0 build with the new hovers, 2026-12-07),
+     so every accent and both themes are exact. -->
+<style>
+/* Generated from app/globals.css by scripts/build-tokens.mjs. Do not edit directly. */
+
+:root {
+  /* Light page and dialogs a step down from white so white fields read as fields (UX (98),
+     L1 neutral). Cards and menus stay white. */
+  --background: oklch(0.975 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  /* The Primary button's hover moves its fill AWAY from its text, so contrast rises on hover
+     (UX Designer Decisions (137)). The old 80% fade lightened every coloured accent under
+     white text to 3.27-3.71:1. Each accent sets its own, 0.08 lightness darker in light and
+     lighter in dark. Neutral in light keeps the fade: near-black going blacker barely shows,
+     and white on it measures 9.33:1 hovered. */
+  --primary-hover: color-mix(in oklab, var(--primary) 80%, transparent);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  /* Darkened in v0.10.0 (was 0.577 0.245 27.325, 4.43:1 as text on the off-white page,
+     under AA): every red in the package is text, an icon or a tint behind red text (the
+     destructive Button is a soft tint, not a solid fill), so the token is set for text.
+     5.69:1 on the page. */
+  --destructive: oklch(0.52 0.20 27);
+  /* The delete Button's label on hover, the same rule as --primary-hover (UX (137)): the fill
+     deepens from 10% to 20%, so the label moves 0.07 away from it. 5.39:1 on the page, 5.77
+     on a card; the unchanged red measured 4.03:1. Fixed, like every status colour. */
+  --destructive-hover: oklch(0.45 0.18 27);
+  --border: oklch(0.89 0 0);
+  /* For a control identified by its border alone. --border stays decorative;
+     anything that is the sole boundary of an interactive element uses this,
+     which clears 3:1 on both grounds (light 3.64:1, dark 5.44:1). */
+  --border-strong: oklch(0.62 0 0);
+  /* Two status colours, fixed: they carry meaning, so they never move with the accent.
+     Promoted from PBJ Chalet 2026-11-25 (values and contrast measured there):
+     --positive, a change in the viewer's favour (StatTile's "better"): 5.62:1 on white,
+     8.33:1 on the dark card; it shares hue 150 with the green accent, a known overlap
+     kept by BS's choice 2026-09-18. --info, messages and "in review": the fixed link blue
+     at hue 258, never --link, which follows the accent: 6.12:1 on white, 7.07:1 on the
+     dark card. */
+  --positive: oklch(0.50 0.14 150);
+  --info: oklch(0.50 0.16 258);
+  /* --caution, fixed like the two above: "the AI isn't sure" (UX Designer Decisions (74),
+     the Expense System's "AI - low confidence" tag, 2026-11-28). Orange, not yellow: the
+     standards rule yellow out for flags because it can't meet contrast. Never an error
+     colour (that is --destructive). Measured as 11px text on its own 14% tint: 4.75:1 on
+     white, 7.72:1 on the dark card. */
+  --caution: oklch(0.52 0.15 50);
+  /* The status palette (UX Designer Decisions (136), v0.10.0): each tone is its colour (icon
+     and title), a -surface fill and a -border, shared by Message, Toast and Badge. Fixed:
+     none move with the accent. --note is the grey tone for tips and hints. The error tone's
+     colour is --destructive itself. Measured as a title on its own surface: info 5.13,
+     success 4.78, warning 4.85, error 5.07, note 16.6:1. The border is decorative, not a
+     control's boundary. */
+  --info-surface: oklch(0.94 0.028 258);
+  --info-border: oklch(0.82 0.08 258);
+  --positive-surface: oklch(0.94 0.045 150);
+  --positive-border: oklch(0.82 0.08 150);
+  --caution-surface: oklch(0.94 0.033 50);
+  --caution-border: oklch(0.82 0.08 50);
+  --destructive-surface: oklch(0.94 0.03 27);
+  --destructive-border: oklch(0.82 0.08 27);
+  --note: var(--foreground);
+  --note-surface: oklch(0.94 0 0);
+  --note-border: oklch(0.82 0 0);
+  /* THE LINK FALLBACK. A link colour is SEMANTIC, so it never derives from
+     --primary: --primary in this base theme is a near-black neutral and neutral
+     is the DEFAULT accent, so a --primary-derived link would ship looking
+     exactly like body text. Each named accent below overrides this triple with
+     its own hue (see html[data-color=...]); a neutral accent falls back to
+     this. Hue 258 is the blue accent's own hue, so blue needs no override at
+     all. No --link-visited: an operations console has no "already read".
+     Measured 2026-09-07. 6.12:1 on --background. */
+  --link: oklch(0.50 0.16 258);
+  --link-hover: oklch(0.42 0.17 258);
+  --link-active: oklch(0.36 0.16 258);
+  --input: oklch(0.89 0 0);
+  /* WCAG 2.2 wants 3:1 for a focus indicator; 0.708 measured 2.59:1. */
+  --ring: oklch(0.62 0 0);
+  /* Chart series are non-text elements and owe 3:1. On white that caps
+     lightness at 0.669, so the ramp descends from there. The dark block
+     below runs the opposite direction rather than repeating these values. */
+  --chart-1: oklch(0.66 0 0);
+  --chart-2: oklch(0.56 0 0);
+  --chart-3: oklch(0.46 0 0);
+  --chart-4: oklch(0.36 0 0);
+  --chart-5: oklch(0.26 0 0);
+  /* Earlier periods in a comparison chart, one grey each by recency, the most recent with
+     the most contrast; the faintest still clears 3:1 on the card (UX Designer Decisions
+     (33), from PBJ Chalet). */
+  --series-past-1: oklch(0.40 0 0);
+  --series-past-2: oklch(0.53 0 0);
+  --series-past-3: oklch(0.66 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  /* The phone nav's background and its current-page row (UX Designer Decisions (92)). In
+     light mode they are the sidebar's own; only dark mode lifts and tints them. */
+  /* Light: the phone nav stays white; the current page takes the accent tint (UX (98)). */
+  --nav-sheet: oklch(1 0 0);
+  --nav-sheet-accent: oklch(0.95 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-hover: oklch(1 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.74 0.16 22);
+  /* Fill 20% to 30% on hover: 5.86:1 on the page, 5.08 on a card (the unchanged red 4.15). */
+  --destructive-hover: oklch(0.80 0.13 22);
+  --border: oklch(1 0 0 / 10%);
+  --border-strong: oklch(0.62 0 0);
+  --positive: oklch(0.74 0.17 150);
+  --info: oklch(0.72 0.16 258);
+  --caution: oklch(0.78 0.14 60);
+  /* Title on its own surface: info 5.95, success 6.87, warning 7.37, error 6.17,
+     note 14.43:1. */
+  --info-surface: oklch(0.27 0.045 258);
+  --info-border: oklch(0.42 0.09 258);
+  --positive-surface: oklch(0.27 0.045 150);
+  --positive-border: oklch(0.42 0.09 150);
+  --caution-surface: oklch(0.27 0.045 50);
+  --caution-border: oklch(0.42 0.09 50);
+  --destructive-surface: oklch(0.27 0.045 27);
+  --destructive-border: oklch(0.42 0.09 27);
+  --note: var(--foreground);
+  --note-surface: oklch(0.27 0 0);
+  --note-border: oklch(0.42 0 0);
+  /* THE LINK FALLBACK -- see :root for why it is not --primary-derived. Each
+     named accent below overrides it; a neutral accent falls back to this, and
+     hue 258 is the blue accent's own hue so blue needs no override.
+     No --link-visited. Measured 2026-09-07. 7.07:1 on --card. Hover goes
+     LIGHTER here: darkening a light-on-dark link inverts the affordance, the
+     same trap the destructive hover states hit. */
+  --link: oklch(0.72 0.16 258);
+  --link-hover: oklch(0.80 0.14 258);
+  --link-active: oklch(0.86 0.11 258);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  /* These used to be identical to the light values, which put chart-3, -4 and
+     -5 darker than the 0.145 background -- effectively invisible. On this
+     ground 3:1 needs lightness at or above 0.478, so the ramp ascends. */
+  --chart-1: oklch(0.50 0 0);
+  --chart-2: oklch(0.60 0 0);
+  --chart-3: oklch(0.70 0 0);
+  --chart-4: oklch(0.80 0 0);
+  --chart-5: oklch(0.90 0 0);
+  --series-past-1: oklch(0.86 0 0);
+  --series-past-2: oklch(0.69 0 0);
+  --series-past-3: oklch(0.53 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+  /* (92): one step lighter than a card, so the phone nav separates from the page. Each
+     accent below adds a faint tint at the same lightness. Text 14.3:1 or better, muted
+     text 5.8:1 or better, under every accent. */
+  --nav-sheet: oklch(0.27 0 0);
+  --nav-sheet-accent: oklch(0.33 0 0);
+}
+
+html[data-preset="nova"] {
+  --radius: 0.625rem;
+  font-family: var(--font-geist-sans);
+}
+
+html[data-preset="vega"] {
+  --radius: 0.5rem;
+  font-family: var(--font-inter);
+}
+
+html[data-preset="luma"] {
+  --radius: 1.625rem;
+  font-family: var(--font-inter);
+}
+
+html[data-preset="rhea"] {
+  --radius: 1.125rem;
+  font-family: var(--font-inter);
+}
+
+html[data-color="blue"] {
+  --primary: oklch(0.55 0.19 258);
+  --primary-hover: oklch(0.47 0.19 258);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.7 0.13 258);
+  --chart-1: oklch(0.75 0.14 258);
+  --chart-2: oklch(0.65 0.17 258);
+  --chart-3: oklch(0.55 0.19 258);
+  --chart-4: oklch(0.45 0.17 258);
+  --chart-5: oklch(0.35 0.14 258);
+  --sidebar-primary: oklch(0.55 0.19 258);
+  --sidebar-ring: oklch(0.7 0.13 258);
+  --nav-sheet-accent: oklch(0.94 0.045 258);
+}
+
+html.dark[data-color="blue"] {
+  --primary: oklch(0.72 0.16 258);
+  --primary-hover: oklch(0.80 0.16 258);
+  --primary-foreground: oklch(0.18 0.03 258);
+  --ring: oklch(0.6 0.15 258);
+  --sidebar-primary: oklch(0.72 0.16 258);
+  --sidebar-ring: oklch(0.6 0.15 258);
+  --nav-sheet: oklch(0.27 0.03 258);
+  --nav-sheet-accent: oklch(0.33 0.04 258);
+}
+
+html[data-color="green"] {
+  --primary: oklch(0.54 0.148 150);
+  --primary-hover: oklch(0.46 0.148 150);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.7 0.12 150);
+  --chart-1: oklch(0.75 0.13 150);
+  --chart-2: oklch(0.65 0.15 150);
+  --chart-3: oklch(0.55 0.16 150);
+  --chart-4: oklch(0.45 0.15 150);
+  --chart-5: oklch(0.35 0.13 150);
+  --sidebar-primary: oklch(0.54 0.148 150);
+  --sidebar-ring: oklch(0.7 0.12 150);
+  /* Accent-derived link, chroma GAMUT-FITTED: hue 150 at blue's chroma falls
+     outside sRGB at these lightnesses, so the browser would clip it and render
+     something duller than the token claimed. These are the most this hue holds,
+     so each renders as written. 5.65:1, 8.04:1, 10.44:1 on --background.
+     Measured 2026-09-08. */
+  --link: oklch(0.50 0.13 150);
+  --link-hover: oklch(0.42 0.11 150);
+  --link-active: oklch(0.36 0.09 150);
+  --nav-sheet-accent: oklch(0.94 0.045 150);
+}
+
+html.dark[data-color="green"] {
+  --primary: oklch(0.72 0.15 150);
+  --primary-hover: oklch(0.80 0.15 150);
+  --primary-foreground: oklch(0.18 0.03 150);
+  --ring: oklch(0.6 0.14 150);
+  --sidebar-primary: oklch(0.72 0.15 150);
+  --sidebar-ring: oklch(0.6 0.14 150);
+  /* 7.70:1, 10.11:1, 12.18:1 on --card. Hover goes LIGHTER, as in .dark. */
+  --link: oklch(0.72 0.16 150);
+  --link-hover: oklch(0.80 0.14 150);
+  --link-active: oklch(0.86 0.11 150);
+  --nav-sheet: oklch(0.27 0.03 150);
+  --nav-sheet-accent: oklch(0.33 0.04 150);
+}
+
+html[data-color="violet"] {
+  --primary: oklch(0.55 0.2 300);
+  --primary-hover: oklch(0.47 0.2 300);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.7 0.14 300);
+  --chart-1: oklch(0.75 0.15 300);
+  --chart-2: oklch(0.65 0.18 300);
+  --chart-3: oklch(0.55 0.2 300);
+  --chart-4: oklch(0.45 0.18 300);
+  --chart-5: oklch(0.35 0.15 300);
+  --sidebar-primary: oklch(0.55 0.2 300);
+  --sidebar-ring: oklch(0.7 0.14 300);
+  /* Accent-derived link. 6.46:1, 9.22:1, 11.75:1 on --background.
+     Measured 2026-09-08. */
+  --link: oklch(0.50 0.16 300);
+  --link-hover: oklch(0.42 0.17 300);
+  --link-active: oklch(0.36 0.16 300);
+  --nav-sheet-accent: oklch(0.94 0.045 300);
+}
+
+html.dark[data-color="violet"] {
+  --primary: oklch(0.72 0.17 300);
+  --primary-hover: oklch(0.80 0.17 300);
+  --primary-foreground: oklch(0.18 0.03 300);
+  --ring: oklch(0.6 0.16 300);
+  --sidebar-primary: oklch(0.72 0.17 300);
+  --sidebar-ring: oklch(0.6 0.16 300);
+  /* Hover/active chroma gamut-fitted; see the green block. 6.82:1, 9.28:1,
+     11.45:1 on --card. Hover goes LIGHTER, as in .dark. */
+  --link: oklch(0.72 0.16 300);
+  --link-hover: oklch(0.80 0.11 300);
+  --link-active: oklch(0.86 0.08 300);
+  --nav-sheet: oklch(0.27 0.03 300);
+  --nav-sheet-accent: oklch(0.33 0.04 300);
+}
+
+html[data-color="teal"] {
+  --primary: oklch(0.54 0.092 205);
+  --primary-hover: oklch(0.46 0.092 205);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.7 0.119 205);
+  --chart-1: oklch(0.75 0.128 205);
+  --chart-2: oklch(0.65 0.111 205);
+  --chart-3: oklch(0.54 0.092 205);
+  --chart-4: oklch(0.45 0.076 205);
+  --chart-5: oklch(0.35 0.059 205);
+  --sidebar-primary: oklch(0.54 0.092 205);
+  --sidebar-ring: oklch(0.7 0.119 205);
+  --link: oklch(0.50 0.085 205);
+  --link-hover: oklch(0.42 0.071 205);
+  --link-active: oklch(0.36 0.061 205);
+  --nav-sheet-accent: oklch(0.94 0.045 205);
+}
+
+html.dark[data-color="teal"] {
+  --primary: oklch(0.72 0.122 205);
+  --primary-hover: oklch(0.80 0.122 205);
+  --primary-foreground: oklch(0.18 0.03 205);
+  --ring: oklch(0.6 0.102 205);
+  --sidebar-primary: oklch(0.72 0.122 205);
+  --sidebar-ring: oklch(0.6 0.102 205);
+  --link: oklch(0.72 0.122 205);
+  --link-hover: oklch(0.80 0.136 205);
+  --link-active: oklch(0.86 0.11 205);
+  --nav-sheet: oklch(0.27 0.03 205);
+  --nav-sheet-accent: oklch(0.33 0.04 205);
+}
+
+html[data-color="magenta"] {
+  --primary: oklch(0.55 0.19 340);
+  --primary-hover: oklch(0.47 0.19 340);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.7 0.14 340);
+  --chart-1: oklch(0.75 0.15 340);
+  --chart-2: oklch(0.65 0.18 340);
+  --chart-3: oklch(0.55 0.2 340);
+  --chart-4: oklch(0.45 0.18 340);
+  --chart-5: oklch(0.35 0.15 340);
+  --sidebar-primary: oklch(0.55 0.19 340);
+  --sidebar-ring: oklch(0.7 0.14 340);
+  --link: oklch(0.50 0.16 340);
+  --link-hover: oklch(0.42 0.17 340);
+  --link-active: oklch(0.36 0.156 340);
+  --nav-sheet-accent: oklch(0.94 0.04 340);
+}
+
+html.dark[data-color="magenta"] {
+  --primary: oklch(0.72 0.16 340);
+  --primary-hover: oklch(0.80 0.16 340);
+  --primary-foreground: oklch(0.18 0.03 340);
+  --ring: oklch(0.6 0.16 340);
+  --sidebar-primary: oklch(0.72 0.16 340);
+  --sidebar-ring: oklch(0.6 0.16 340);
+  --link: oklch(0.72 0.16 340);
+  --link-hover: oklch(0.80 0.14 340);
+  --link-active: oklch(0.86 0.102 340);
+  --nav-sheet: oklch(0.27 0.03 340);
+  --nav-sheet-accent: oklch(0.33 0.04 340);
+}
+
+html[data-color="rose"] {
+  --primary: oklch(0.55 0.21 20);
+  --primary-hover: oklch(0.47 0.21 20);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.7 0.14 20);
+  --chart-1: oklch(0.75 0.15 20);
+  --chart-2: oklch(0.65 0.18 20);
+  --chart-3: oklch(0.55 0.21 20);
+  --chart-4: oklch(0.45 0.19 20);
+  --chart-5: oklch(0.35 0.16 20);
+  --sidebar-primary: oklch(0.55 0.21 20);
+  --sidebar-ring: oklch(0.7 0.14 20);
+  /* Accent-derived link, hover/active chroma gamut-fitted; see the green
+     block. 6.53:1, 9.21:1, 11.65:1 on --background. Measured 2026-09-08. */
+  --link: oklch(0.50 0.16 20);
+  --link-hover: oklch(0.42 0.16 20);
+  --link-active: oklch(0.36 0.14 20);
+  --nav-sheet-accent: oklch(0.94 0.045 20);
+}
+
+html.dark[data-color="rose"] {
+  --primary: oklch(0.72 0.18 20);
+  --primary-hover: oklch(0.80 0.18 20);
+  --primary-foreground: oklch(0.18 0.03 20);
+  --ring: oklch(0.6 0.17 20);
+  --sidebar-primary: oklch(0.72 0.18 20);
+  --sidebar-ring: oklch(0.6 0.17 20);
+  /* Hover/active chroma gamut-fitted; see the green block. 6.72:1, 9.17:1,
+     11.40:1 on --card. Hover goes LIGHTER, as in .dark. */
+  --link: oklch(0.72 0.16 20);
+  --link-hover: oklch(0.80 0.11 20);
+  --link-active: oklch(0.86 0.07 20);
+  /* Rose keeps dark mode's neutral nav selection; restated so the light rule above,
+     which html[data-color] makes win over .dark, doesn't leak in. */
+  --nav-sheet-accent: oklch(0.33 0 0);
+}
+
+</style>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px 48px; background: var(--background); color: var(--foreground);
+         font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 28px 0 4px; }
+  .lede, .why { color: var(--muted-foreground); margin: 0 0 14px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+  .bar span { font-size: 12px; color: var(--muted-foreground); margin-right: 4px; }
+  .chip { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border-strong);
+          background: var(--card); color: var(--foreground); font: inherit; font-size: 13px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+  .grid { display: grid; grid-template-columns: 110px repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--border);
+          border-radius: 12px; overflow: hidden; }
+  .grid > div { padding: 10px 12px; border-top: 1px solid var(--border); min-width: 0; }
+  .grid > .hd { border-top: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-foreground); }
+  .grid .name { font-weight: 600; display: flex; align-items: center; }
+  .page { background: var(--background); } .card { background: var(--card); }
+  .r { font-size: 12px; margin-top: 6px; font-variant-numeric: tabular-nums; line-height: 1.35; }
+  .pass { color: var(--positive); } .fail { color: var(--destructive); font-weight: 600; }
+  .opt { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .opt h3 { font-size: 14px; margin: 0 0 2px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px 12px;
+         background: var(--background); border-radius: 8px; padding: 10px; }
+  .lab { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-foreground); margin-bottom: 6px; }
+  .darknote { display: none; color: var(--muted-foreground); }
+  html.dark .darknote { display: block; } html.dark #opts { display: none; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr 1fr; } .grid .hd.c3, .grid .live { display: none; }
+    .grid .name { grid-column: 1 / -1; padding-bottom: 0; border-top: 1px solid var(--border); } .grid .name + div, .grid .name + div + div { border-top: 0; } }
+
+  /* The Button variants, copied from components/ui/button.tsx. `.h` is the hover frozen. */
+  .b { font: 500 14px/1 inherit; font-family: inherit; height: 32px; padding: 0 10px; border-radius: 8px;
+       border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+       white-space: nowrap; transition: all .15s; background-clip: padding-box; }
+  .b svg { width: 16px; height: 16px; flex: none; }
+  .default { background: var(--primary); color: var(--primary-foreground); }
+  .default:is(.h, .live:hover) { background: var(--primary-hover); }
+  .outline { border-color: var(--border); background: var(--card); color: var(--foreground); }
+  .outline:is(.h, .live:hover) { background: var(--muted); }
+  html.dark .outline { border-color: var(--input); background: color-mix(in oklab, var(--input) 30%, transparent); }
+  html.dark .outline:is(.h, .live:hover) { background: color-mix(in oklab, var(--input) 50%, transparent); }
+  .secondary { background: var(--secondary); color: var(--secondary-foreground); }
+  .secondary:is(.h, .live:hover) { background: color-mix(in oklch, var(--secondary), var(--foreground) 5%); }
+  .ghost { background: transparent; color: var(--foreground); }
+  .ghost:is(.h, .live:hover) { background: var(--muted); }
+  html.dark .ghost:is(.h, .live:hover) { background: color-mix(in oklab, var(--muted) 50%, transparent); }
+  .destructive { background: color-mix(in oklab, var(--destructive) 10%, transparent); color: var(--destructive); }
+  .destructive:is(.h, .live:hover) { background: color-mix(in oklab, var(--destructive) 20%, transparent); color: var(--destructive-hover); }
+  html.dark .destructive { background: color-mix(in oklab, var(--destructive) 20%, transparent); }
+  html.dark .destructive:is(.h, .live:hover) { background: color-mix(in oklab, var(--destructive) 30%, transparent); }
+  .link { background: transparent; color: var(--primary); text-underline-offset: 4px; }
+  .link:is(.h, .live:hover) { text-decoration: underline; }
+
+  /* Primary-hover options: --p, --pf, --ph are set per accent by the script. */
+  .pb { background: var(--p); color: var(--pf); }
+  .pb:is(.h, .live:hover) { background: var(--ph); }
+  .acc { display: grid; grid-template-columns: 70px repeat(3, auto); gap: 8px 10px; align-items: center; justify-content: start;
+         background: var(--background); border-radius: 8px; padding: 10px; }
+  .acc .an { font-size: 12px; color: var(--muted-foreground); }
+  .acc .r { margin: 0; }
+  .rec { font-size: 11px; font-weight: 600; color: var(--positive); margin-left: 6px; }
+
+  /* Link-button options: --lc and --lh are set per accent by the script. */
+  .lb { background: transparent; color: var(--lc); text-underline-offset: 4px; padding: 0 4px; }
+  .lb:is(.h, .live:hover) { color: var(--lh); text-decoration: underline; }
+  .acc.l { grid-template-columns: 70px auto auto auto; }
+  .acc .r b { font-weight: 600; }
+
+  /* Links in context. */
+  .ctx { display: grid; gap: 12px; }
+  .cc { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .cc .ct { font-weight: 600; margin-bottom: 6px; }
+  .cc p { margin: 0; }
+  .mut { color: var(--muted-foreground); }
+  .foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .lr { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); }
+  .lr:first-of-type { border-top: 0; }
+  .lt { font-weight: 500; }
+  .tl { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+  .tl:hover, .tl.h { color: var(--link-hover); }
+  .lbx { background: transparent; padding: 0 4px; text-underline-offset: 4px; }
+  .lbx.inl { height: auto; padding: 0; font-size: inherit; display: inline; }
+  .ctx[data-lb="d"] .lbx { color: var(--link-hover); }
+  .ctx[data-lb="b"] .lbx { color: var(--link); }
+  .ctx[data-lb="b"] .lbx:is(.h, .live:hover) { color: var(--link-hover); }
+  .lbx:is(.h, .live:hover) { text-decoration: underline; }
+
+  /* Delete-hover options (light mode). */
+  .o { background: color-mix(in oklab, var(--destructive) 10%, transparent); color: var(--destructive); }
+  .o:is(.h, .live:hover) { background: color-mix(in oklab, var(--destructive) var(--hov), transparent);
+                           color: var(--hovfg, var(--destructive)); border-color: var(--hovbd, transparent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Button hover states</h1>
+  <p class="lede">Every <code>Button</code> variant from the package, using the real v0.10.0 tokens. For each: at rest, hovered (frozen), and a live one to hover yourself. The ratio is the label against the button's own fill, measured in this page from the rendered colours, on the page background and on a card. 4.5:1 is the bar.</p>
+  <div class="bar"><span>Theme</span><button class="chip" data-mode="light" aria-pressed="true">Light</button><button class="chip" data-mode="dark">Dark</button></div>
+  <div class="bar" id="accents"><span>Accent</span></div>
+
+  <h2>Every variant, as built now (with the new Primary and delete hovers)</h2>
+  <div class="grid" id="variants"></div>
+
+  <h2>Link button: colour options</h2>
+  <p class="why"><b>D</b> is the one to look at; A to C stay for comparison.</p>
+  <p class="why">All six accents at once, in the theme picked above: at rest, hovered (frozen), and a live one. Ratios are the text on the page, on a card and on the grey <code>muted</code> fill, lowest in bold if it fails.</p>
+  <div id="lopts"></div>
+
+  <h2>Links in context</h2>
+  <p class="why">Body text with an inline text link (the package's text-link style, as PBJ Chalet's statements use it: <code>--link</code>, always underlined) next to the link <em>button</em> (no underline until hover). Switch the link button between B and D; the accent and theme switches above apply.</p>
+  <div class="bar"><span>Link button</span><button class="chip" data-lb="b" aria-pressed="false">B: --link</button><button class="chip" data-lb="d" aria-pressed="true">D: --link-hover</button></div>
+  <div class="ctx" data-lb="d">
+    <div class="cc">
+      <div class="ct">Statement for November</div>
+      <p>Your owner payout for November is ready. It covers 12 nights across three bookings, less cleaning and the platform fee. See the <a class="tl" href="#">full statement breakdown</a> for each booking, or <a class="tl" href="#">download the PDF</a> for your records.</p>
+      <div class="foot"><button class="b lbx live">View last month</button><button class="b default">Approve payout</button></div>
+    </div>
+    <div class="cc">
+      <div class="ct">Receipt matching</div>
+      <p class="mut">Receipts are matched to card charges automatically. Anything the AI isn't sure about waits for you on the <a class="tl" href="#">review page</a>. <button class="b lbx live inl">How matching works</button></p>
+    </div>
+    <div class="cc">
+      <div class="ct">Accounts</div>
+      <div class="lr"><div><div class="lt">Chase Sapphire ··4821</div><div class="mut">Last synced 2 hours ago</div></div><button class="b lbx live">Edit</button></div>
+      <div class="lr"><div><div class="lt">Amex Gold ··1007</div><div class="mut">Sync paused. <a class="tl" href="#">Reconnect the account</a> to resume.</div></div><button class="b lbx live">Edit</button></div>
+    </div>
+    <div class="cc"><div class="ct">Hovered (frozen), same three link types</div>
+      <p>Inline <a class="tl h" href="#">text link hovered</a> in a sentence, then a link button at rest <button class="b lbx">Learn more</button> and hovered <button class="b lbx h">Learn more</button>.</p>
+    </div>
+  </div>
+
+  <h2>Primary button: hover options <span class="rec">Decided: C</span></h2>
+  <p class="why">All six accents at once, in the theme picked above. Each shows the button at rest, hovered (frozen) with its ratio on the page background, and a live one.</p>
+  <div id="popts"></div>
+
+  <h2>Delete button: hover options <span class="rec">Decided: D</span></h2>
+  <p class="why">Light mode. Dark fails too (4.15:1 on hover, 20% to 30%); its fix is the same idea with the text going lighter, not shown here.</p>
+  <p class="darknote">Switch to light to see the options.</p>
+  <div id="opts"></div>
+</main>
+<script>
+const ACCENTS = ["neutral", "blue", "green", "teal", "violet", "magenta"];
+const VARIANTS = [
+  ["default", "Primary", "Save"], ["outline", "Outline", "Cancel"], ["secondary", "Secondary", "Export"],
+  ["ghost", "Ghost", "More"], ["destructive", "Delete", "Delete"], ["link", "Link", "Learn more"],
+];
+const OPTS = [
+  { name: "A. Today: 10% at rest, 20% on hover", why: "What ships now. The text falls under on hover.", hov: "20%" },
+  { name: "B. 15% on hover", why: "Half the step. Still under.", hov: "15%" },
+  { name: "C. 13% on hover", why: "14% scrapes by at 4.51:1; 13% keeps a little margin. A small step from rest.", hov: "13%" },
+  { name: "D. Keep 20%, darken the text on hover", why: "Same tint step as today; the label goes a shade darker.", hov: "20%", hovfg: "oklch(0.45 0.18 27)" },
+  { name: "E. Keep 10%, add an outline on hover", why: "The fill doesn't change; a red outline appears instead.", hov: "10%", hovbd: "color-mix(in oklab, var(--destructive) 45%, transparent)" },
+];
+const POPTS = [
+  { name: "A. Today: fade to 80%", why: "The fill turns see-through and lighter. In light mode that pulls the white text under the bar for every coloured accent.",
+    ph: () => "color-mix(in oklab, var(--p) 80%, transparent)" },
+  { name: "B. Darker in light, lighter in dark", why: "The fill moves 0.08 lightness away from its text, so contrast goes up on hover instead of down. About the same visible step as today. Neutral in light is near-black going blacker, so its hover barely shows.",
+    ph: (m) => `oklch(from var(--p) calc(l ${m === 'light' ? '-' : '+'} 0.08) c h)` },
+  { name: "C. B, but Neutral in light keeps today's fade", rec: true, why: "Neutral's white-on-black has contrast to spare (9.3:1 hovered), so it keeps the lighter hover that shows. Every other case takes B. Built as a --primary-hover token per accent, like the rest of the accent values.",
+    ph: (m, a) => m === 'light' && a === 'neutral' ? "color-mix(in oklab, var(--p) 80%, transparent)" : `oklch(from var(--p) calc(l ${m === 'light' ? '-' : '+'} 0.08) c h)` },
+  { name: "D. Blend 15% toward the text colour", why: "One rule for every accent and both themes. Passes everywhere, but Neutral's hover is almost invisible in both themes.",
+    ph: () => "color-mix(in oklab, var(--p), var(--foreground) 15%)" },
+];
+const LOPTS = [
+  { name: "A. Today: the accent's button colour", why: "text-primary, underline on hover. Under Green and Teal in light mode it falls under the bar.",
+    c: (a, t) => [t.primary, t.primary] },
+  { name: "B. The link colours", why: "text-link, and link-hover on hover, the colours every text link already uses. Passes everywhere. Under Neutral it turns from near-black to the standard link blue, so it reads as a link.",
+    c: (a, t) => [t.link, t.linkHover] },
+  { name: "C. The link colours, but Neutral stays black", why: "B for every coloured accent; Neutral keeps its near-black text, which looks like body text apart from the underline on hover.",
+    c: (a, t) => a === 'neutral' ? [t.primary, t.primary] : [t.link, t.linkHover] },
+  { name: "D. The stronger link colour at rest, the same on hover plus an underline", rec: true, why: "BS's direction: the rest state takes link-hover, the deeper shade, and hovering changes nothing but the underline. Every accent's own hue; Neutral is link blue.",
+    c: (a, t) => [t.linkHover, t.linkHover] },
+];
+const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+
+// Measuring: paint every background from <html> down to the button onto a 1x1 canvas (the
+// canvas does the alpha compositing), then the text colour over it, and read the pixels back.
+const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true });
+const px = () => [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+function fillUnder(el) {
+  const chain = []; for (let n = el; n && n.nodeType === 1; n = n.parentElement) chain.unshift(n);
+  cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1, 1);
+  for (const n of chain) { const bg = getComputedStyle(n).backgroundColor; cx.fillStyle = bg; cx.fillRect(0, 0, 1, 1); }
+  return px();
+}
+function textOver(el) { fillUnder(el); cx.fillStyle = getComputedStyle(el).color; cx.fillRect(0, 0, 1, 1); return px(); }
+const lum = (c) => c.map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [h, l] = [lum(a), lum(b)].sort((x, y) => y - x); return (h + 0.05) / (l + 0.05) };
+const measure = (el) => ratio(textOver(el), fillUnder(el));
+const fmt = (x) => `<span class="${x >= 4.5 ? 'pass' : 'fail'}">${x.toFixed(2)}</span>`;
+
+const btn = (cls, label, extra = '', style = '') =>
+  `<button class="b ${cls} ${extra}" style="${style}">${cls === 'destructive' || cls === 'o' ? icon : ''}${label}</button>`;
+
+function render() {
+  document.getElementById('variants').innerHTML =
+    '<div class="hd">Variant</div><div class="hd">At rest</div><div class="hd">Hovered</div><div class="hd c3">Try it</div>' +
+    VARIANTS.map(([cls, name, label]) => `
+      <div class="name">${name}</div>
+      <div><div class="page m" data-k="rest">${btn(cls, label)}</div></div>
+      <div><div class="page m" data-k="hov">${btn(cls, label, 'h')}</div></div>
+      <div class="live page">${btn(cls, label, 'live')}</div>`).join('');
+  document.getElementById('opts').innerHTML = OPTS.map(o => {
+    const st = `--hov:${o.hov};${o.hovfg ? `--hovfg:${o.hovfg};` : ''}${o.hovbd ? `--hovbd:${o.hovbd};` : ''}`;
+    return `<section class="opt"><h3>${o.name}</h3><p class="why">${o.why}</p><div class="row" style="${st}">
+      <div><div class="lab">At rest</div><div class="m">${btn('o', 'Delete')}</div></div>
+      <div><div class="lab">Hovered</div><div class="m">${btn('o', 'Delete', 'h')}</div></div>
+      <div><div class="lab">Try it</div>${btn('o', 'Delete', 'live')}</div></div></section>`;
+  }).join('');
+  renderPrim();
+  renderLink();
+}
+// Contrast straight from colour strings: paint the background, then the text, read back.
+function onBg(text, bgs) {
+  return bgs.map(bg => { cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1, 1); cx.fillStyle = bg; cx.fillRect(0, 0, 1, 1); const b = px();
+    cx.fillStyle = text; cx.fillRect(0, 0, 1, 1); return ratio(px(), b); });
+}
+function renderLink() {
+  const was = html.dataset.color, cs = getComputedStyle(html);
+  const T = ACCENTS.map(a => { html.dataset.color = a; const g = (n) => cs.getPropertyValue(n).trim();
+    return [a, { primary: g('--primary'), link: g('--link'), linkHover: g('--link-hover'), bgs: [g('--background'), g('--card'), g('--muted')] }]; });
+  html.dataset.color = was;
+  const show = (xs) => { const lo = Math.min(...xs);
+    return xs.map(x => x === lo && x < 4.5 ? `<b class="fail">${x.toFixed(2)}</b>` : `<span class="${x >= 4.5 ? 'pass' : 'fail'}">${x.toFixed(2)}</span>`).join(' / '); };
+  document.getElementById('lopts').innerHTML = LOPTS.map(o => `<section class="opt"><h3>${o.name}${o.rec ? '<span class="rec">Recommended</span>' : ''}</h3><p class="why">${o.why}</p><div class="acc l">
+    ${T.map(([a, t]) => { const [lc, lh] = o.c(a, t); const st = `--lc:${lc};--lh:${lh}`;
+      return `<div class="an">${a[0].toUpperCase() + a.slice(1)}</div>
+        <div>${btn('lb', 'Learn more', '', st)}<div class="r">${show(onBg(lc, t.bgs))}</div></div>
+        <div>${btn('lb', 'Learn more', 'h', st)}<div class="r">${show(onBg(lh, t.bgs))}</div></div>
+        <div>${btn('lb', 'Learn more', 'live', st)}</div>`; }).join('')}
+  </div></section>`).join('');
+}
+// Each accent's primary and its text colour, read from the tokens in the current theme.
+function renderPrim() {
+  const mode = html.classList.contains('dark') ? 'dark' : 'light', was = html.dataset.color, cs = getComputedStyle(html);
+  const P = ACCENTS.map(a => { html.dataset.color = a; return [a, cs.getPropertyValue('--primary').trim(), cs.getPropertyValue('--primary-foreground').trim()]; });
+  html.dataset.color = was;
+  document.getElementById('popts').innerHTML = POPTS.map(o => `<section class="opt"><h3>${o.name}${o.rec ? '<span class="rec">Recommended</span>' : ''}</h3><p class="why">${o.why}</p><div class="acc">
+    ${P.map(([a, p, pf]) => { const st = `--p:${p};--pf:${pf};--ph:${o.ph(mode, a)}`;
+      return `<div class="an">${a[0].toUpperCase() + a.slice(1)}</div>${btn('pb', 'Save', '', st)}<div class="m pm">${btn('pb', 'Save', 'h', st)}</div>${btn('pb', 'Save', 'live', st)}`; }).join('')}
+  </div></section>`).join('');
+  score();
+}
+function score() {
+  document.querySelectorAll('#popts .pm').forEach(cell => {
+    const b = cell.querySelector('button'); b.style.transition = 'none';
+    const x = measure(b); cell.querySelector('.r')?.remove();
+    cell.style.display = 'flex'; cell.style.alignItems = 'center'; cell.style.gap = '8px';
+    cell.insertAdjacentHTML('beforeend', `<div class="r">${fmt(x)}</div>`);
+  });
+  // Variants: measure on the page background, then again with the cell switched to a card.
+  document.querySelectorAll('#variants .m').forEach(cell => {
+    const b = cell.querySelector('button');
+    cell.classList.replace('card', 'page'); b.style.transition = 'none'; const onPage = measure(b);
+    cell.classList.replace('page', 'card'); const onCard = measure(b);
+    cell.classList.replace('card', 'page');
+    cell.querySelector('.r')?.remove();
+    cell.insertAdjacentHTML('beforeend', `<div class="r">page ${fmt(onPage)} · card ${fmt(onCard)}</div>`);
+  });
+  document.querySelectorAll('#opts .m').forEach(cell => {
+    const b = cell.querySelector('button'); b.style.transition = 'none';
+    const x = measure(b); cell.querySelector('.r')?.remove();
+    cell.insertAdjacentHTML('beforeend', `<div class="r">${fmt(x)}:1 ${x >= 4.5 ? 'passes' : 'fails'}</div>`);
+  });
+}
+
+const html = document.documentElement;
+document.getElementById('accents').insertAdjacentHTML('beforeend',
+  ACCENTS.map(a => `<button class="chip" data-accent="${a}" aria-pressed="${a === 'neutral'}">${a[0].toUpperCase() + a.slice(1)}</button>`).join(''));
+document.addEventListener('click', (e) => {
+  if (e.target.closest('a.tl')) e.preventDefault();
+  const c = e.target.closest('.chip'); if (!c) return;
+  if (c.dataset.mode) { html.classList.toggle('dark', c.dataset.mode === 'dark'); html.style.colorScheme = c.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === c)); renderPrim(); renderLink(); }
+  if (c.dataset.lb) { document.querySelector('.ctx').dataset.lb = c.dataset.lb;
+    document.querySelectorAll('[data-lb].chip').forEach(x => x.setAttribute('aria-pressed', x === c)); }
+  if (c.dataset.accent) { html.dataset.color = c.dataset.accent;
+    document.querySelectorAll('[data-accent]').forEach(x => x.setAttribute('aria-pressed', x === c)); }
+  score();
+});
+// Exposed so every accent and theme can be scored in one pass.
+window.scoreAll = () => {
+  const out = {};
+  for (const mode of ['light', 'dark']) for (const a of ACCENTS) {
+    html.classList.toggle('dark', mode === 'dark'); html.dataset.color = a;
+    const row = {};
+    document.querySelectorAll('#variants .m').forEach((cell, i) => {
+      const b = cell.querySelector('button'); b.style.transition = 'none';
+      const v = VARIANTS[Math.floor(i / 2)][0] + (cell.dataset.k === 'hov' ? ':hover' : '');
+      cell.classList.replace('card', 'page'); const p = measure(b);
+      cell.classList.replace('page', 'card'); const c = measure(b); cell.classList.replace('card', 'page');
+      row[v] = Math.min(p, c).toFixed(2);
+    });
+    out[`${mode}/${a}`] = row;
+  }
+  html.classList.remove('dark'); html.dataset.color = 'neutral'; score();
+  return out;
+};
+render();
+</script>
+</body>
+</html>

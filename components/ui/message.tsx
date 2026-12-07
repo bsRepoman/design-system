@@ -16,7 +16,7 @@ const TONE: Record<MessageTone, { box: string; mark: string; icon?: React.Elemen
   info: { box: "bg-info-surface border-info-border", mark: "text-info", icon: InfoIcon },
   success: { box: "bg-positive-surface border-positive-border", mark: "text-positive", icon: CircleCheckIcon },
   warning: { box: "bg-caution-surface border-caution-border", mark: "text-caution", icon: AlertTriangleIcon },
-  error: { box: "bg-destructive-surface border-destructive-border", mark: "text-destructive-text", icon: AlertCircleIcon },
+  error: { box: "bg-destructive-surface border-destructive-border", mark: "text-destructive", icon: AlertCircleIcon },
   note: { box: "bg-note-surface border-note-border", mark: "text-note", icon: LightbulbIcon },
   // The Expense System's review banner, made shared: a 10% accent fill and a 35% ring.
   action: { box: "bg-primary/10 border-primary/35", mark: "text-primary" },

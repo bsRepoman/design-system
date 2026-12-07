@@ -84,7 +84,7 @@ const TINTS: Record<ToastKind, string> = {
 
 const ICONS: Record<ToastKind, React.ReactNode> = {
   success: <CircleCheckIcon className="size-4 text-positive" />,
-  error: <OctagonXIcon className="size-4 text-destructive-text" />,
+  error: <OctagonXIcon className="size-4 text-destructive" />,
   info: <InfoIcon className="size-4 text-info" />,
   warning: <AlertTriangleIcon className="size-4 text-caution" />,
 }

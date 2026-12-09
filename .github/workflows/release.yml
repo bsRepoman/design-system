@@ -37,4 +37,5 @@ jobs:
             dist/appearance.css
             dist/theme-preboot.js
             dist/theme-vanilla.js
+            dist/app-mark-favicon.js
           generate_release_notes: true

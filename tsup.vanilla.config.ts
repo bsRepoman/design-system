@@ -1,10 +1,10 @@
-import { defineConfig } from "tsup"
+import { defineConfig, type Options } from "tsup"
 
 // The theme layer for pages with no bundler: classic scripts, no React, no module syntax.
 // Kept out of tsup.config.ts because that one runs with `clean: true`, which would delete
 // these; this one runs after it and only adds.
-const shared = {
-  format: ["iife"] as const,
+const shared: Options = {
+  format: ["iife"],
   minify: true,
   clean: false,
   dts: false,

@@ -207,7 +207,7 @@ function DesktopNav({ brand, nav, footer = [], active, onNavigate }: ShellProps)
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" className="h-auto py-1.5" onClick={() => go(brand.navKey ?? nav[0]?.key ?? "")}>
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <span className={cn(TILE, "size-7 rounded-md [--brand-tile-bg:color-mix(in_oklab,var(--primary)_14%,var(--sidebar))]")}>
                 {brand.icon}
               </span>
               <span className="flex min-w-0 flex-col leading-tight">
@@ -288,6 +288,11 @@ function DesktopFrame(props: ShellProps) {
   )
 }
 
+/** (147): the brand tile, an accent outline around a 14% accent tint (D2, UX (146)).
+ *  Each site sets --brand-tile-bg from the surface the tile sits on, so the tile is opaque; an
+ *  app's mark draws in the accent (currentColor) and cuts its details out in var(--brand-tile-bg). */
+const TILE = "flex shrink-0 items-center justify-center bg-(--brand-tile-bg) text-primary shadow-[inset_0_0_0_1.5px_var(--primary)]"
+
 /* ---------------------------------------------------------------------------------- */
 
 function PhoneFrame(props: ShellProps) {
@@ -327,9 +332,12 @@ function PhoneFrame(props: ShellProps) {
       <SidebarInset className="min-w-0">
         <header ref={header}
                 className="sticky top-0 z-20 flex h-15 shrink-0 items-center gap-1 overflow-hidden border-b border-border
-                           bg-background/95 py-2 pr-2 pl-1 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                           bg-header-tint/95 py-2 pr-2 pl-1 backdrop-blur supports-[backdrop-filter]:bg-header-tint/60
+                           [--muted-foreground:var(--header-muted-foreground)]">
+          {/* (147): the header carries a faint accent tint and an accent menu button. */}
           <Button variant="ghost" size="icon" aria-label="Open navigation" aria-expanded={navOpen}
-                  onClick={() => setNavOpen(true)} className="size-11 shrink-0 [&_svg:not([class*='size-'])]:size-[22px]">
+                  onClick={() => setNavOpen(true)}
+                  className="size-11 shrink-0 text-primary hover:text-primary [&_svg:not([class*='size-'])]:size-[22px]">
             <MenuIcon />
           </Button>
           {phoneTitle
@@ -383,8 +391,8 @@ function PhoneFrame(props: ShellProps) {
 /** (54): the nav on a phone. 52px rows, 18px labels, the close button where the menu button
  *  was, the footer items at the foot; choosing a surface closes it. (91), (92): it stops 72px
  *  short of the right edge, so the page shows there and a tap on that strip (the backdrop)
- *  closes it; its background is --nav-sheet, lifted and faintly tinted by the accent in dark; in light it
- *  stays white and only the current page takes the accent tint (98). */
+ *  closes it; its background is --nav-sheet, lifted in dark and white in light, neutral under every
+ *  accent; only the brand row takes the header's tint (147). */
 function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenChange }:
   ShellProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   const go = (k: string) => { onOpenChange(false); onNavigate(k) }
@@ -433,8 +441,11 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
       <SheetContent side="left" showCloseButton={false}
                     className="gap-0 bg-nav-sheet p-0 text-sidebar-foreground data-[side=left]:w-[calc(100%-4.5rem)] data-[side=left]:max-w-none
                                data-[side=left]:border-sidebar-border data-[side=left]:sm:max-w-none">
-        <div className="flex items-center gap-2.5 border-b border-sidebar-border py-2 pr-2 pl-4">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+        {/* (147): the brand row takes the header's tint; the sheet below stays neutral. No ×:
+            the strip and Escape close the nav, and the close button shows only on keyboard focus. */}
+        <div className="flex h-15 items-center gap-2.5 border-b border-sidebar-border bg-header-tint py-2 pr-2 pl-4
+                        [--muted-foreground:var(--header-muted-foreground)]">
+          <span className={cn(TILE, "size-9 rounded-lg [--brand-tile-bg:color-mix(in_oklab,var(--primary)_14%,var(--header-tint))]")}>
             {brand.icon}
           </span>
           <div className="min-w-0 flex-1 leading-tight">
@@ -442,7 +453,7 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
             {brand.sub && <div className="truncate text-13 text-muted-foreground">{brand.sub}</div>}
           </div>
           <Button variant="ghost" size="icon" aria-label="Close navigation" onClick={() => onOpenChange(false)}
-                  className="size-11 shrink-0 [&_svg:not([class*='size-'])]:size-[22px]">
+                  className="sr-only shrink-0 focus-visible:not-sr-only focus-visible:size-11 [&_svg:not([class*='size-'])]:size-[22px]">
             <XIcon />
           </Button>
         </div>

@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tinted header: every accent, phone and desktop (rev 8)</title>
+<style>
+/* Base tokens copied from @bsrepoman/ui v0.11.0 app/globals.css (2026-12-08). Accent
+   primaries are the package's. The tint values (--tint, --tint2) are NEW and mocked: set by
+   the script below from the accent hue, the theme and the chosen strength. */
+.dark{--bg:oklch(.145 0 0);--fg:oklch(.985 0 0);--card:oklch(.205 0 0);--mfg:oklch(.708 0 0);
+ --border:oklch(1 0 0/.1);--input:oklch(1 0 0/.15);--field:oklab(1 0 0/.045);--pos:oklch(.74 .17 150);--neg:oklch(.74 .16 22);--frame:oklch(.1 0 0)}
+.light{--bg:oklch(.975 0 0);--fg:oklch(.145 0 0);--card:oklch(1 0 0);--mfg:oklch(.556 0 0);
+ --border:oklch(.89 0 0);--input:oklch(.89 0 0);--field:oklch(1 0 0);--pos:oklch(.50 .14 150);--neg:oklch(.52 .20 27);--frame:oklch(.85 0 0)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 "Geist Variable","Geist",ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:28px 32px 80px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:20px;margin:44px 0 4px}h3{font-size:14px;font-weight:500;color:var(--mfg);margin:0 0 8px}
+p.s,.why{color:var(--mfg);margin:0 0 12px;max-width:1100px;font-size:14px}.why b{color:var(--fg)}
+.ctl{position:sticky;top:0;z-index:50;background:var(--bg);padding:10px 0;margin:10px 0 0;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+.grp{display:flex;gap:4px;align-items:center}.grp>span{font-size:12px;color:var(--mfg);margin-right:6px}
+.b{color:var(--fg);height:32px;border-radius:9px;padding:0 12px;font-size:13px;font-weight:500;font-family:inherit;background:var(--field);box-shadow:inset 0 0 0 1px var(--input);border:0;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.b.on{background:var(--fg);color:var(--bg)}
+.dot{width:10px;height:10px;border-radius:50%}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.meas{font:11.5px/1.5 ui-monospace,Menlo,monospace;color:var(--mfg);margin-top:6px;max-width:375px}
+.dmeas{max-width:1100px}
+svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---- tint hooks (mocked) ---- */
+.tinted{background:var(--tint)!important}
+/* Light mode: the package's grey text (L .556) is 4.6:1 on the page but 3.7-4.3:1 on any tint,
+   so on a tinted surface it steps darker (mocked). */
+.light:not(.tint-none) .tinted{--mfg:oklch(.48 0 0)}
+.tint-none .tinted{background:transparent!important}
+.ib.menu.logo{width:48px;height:48px}
+.rule-accent .hdr.tinted,.rule-accent .bar.tinted,.rule-accent .dbar.tinted,.rule-accent .nh.tinted{border-bottom:1px solid color-mix(in oklab,var(--primary) 45%,transparent)}
+.rule-none .hdr.tinted,.rule-none .bar.tinted,.rule-none .dbar.tinted,.rule-none .nh.tinted{border-bottom-color:transparent}
+.rule-accent .side.tinted{border-right:1px solid color-mix(in oklab,var(--primary) 30%,transparent)}
+
+/* ---- phone ---- */
+.phone{width:375px;height:600px;border-radius:30px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--border),0 0 0 8px var(--frame);position:relative}
+.phone.short{height:420px}
+.sb{height:30px;display:flex;align-items:center;padding:0 26px;font-size:13px;font-weight:600}
+.sb .r{margin-left:auto;letter-spacing:2px;font-size:11px}
+.hdr{height:60px;display:flex;align-items:center;gap:4px;padding:8px 8px 8px 4px;border-bottom:1px solid var(--border)}
+.ib{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px}
+.menu{color:var(--primary)}
+.ttl{font-size:24px;font-weight:600;letter-spacing:-.02em;margin-left:2px;white-space:nowrap}
+.sp{flex:1}
+.act{border:1px solid var(--input);background:var(--field)}
+.bell{width:40px;height:40px;border-radius:10px;border:1px dashed var(--input);display:grid;place-items:center;color:var(--mfg);opacity:.6;flex:none}
+.bell svg{width:16px;height:16px}
+.body{padding:12px}
+.chip{display:inline-flex;gap:8px;align-items:center;height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--input);font-size:15px;color:var(--mfg)}
+.chip b{color:var(--fg);font-weight:500}
+.rev{margin-top:12px;height:46px;border-radius:12px;border:1px solid color-mix(in oklab,var(--primary) 35%,transparent);background:color-mix(in oklab,var(--primary) 10%,transparent);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:16px}
+.rev svg{color:var(--primary);width:18px;height:18px}.rev .cv{margin-left:auto;color:var(--primary)}
+.card{margin-top:12px;background:var(--card);border-radius:14px;box-shadow:0 0 0 1px var(--border);padding:14px 16px}
+.card .h{display:flex;gap:8px;align-items:center;font-weight:600;font-size:17px}.card .h svg{width:17px;height:17px;color:var(--mfg)}
+.card .h .cv{margin-left:auto;color:var(--mfg)}
+.big{font-size:26px;font-weight:700;margin-top:4px}
+.dn{color:var(--pos);font-size:15px}.up{color:var(--neg);font-size:15px}
+.nx{border-top:1px solid var(--border);margin-top:10px;padding-top:10px;font-size:14px;display:flex;color:var(--mfg)}.nx b{color:var(--fg);font-weight:400;margin-left:5px}.nx span:last-child{margin-left:auto;color:var(--fg)}
+.small{font-size:13px;color:var(--mfg)}
+.gcards{display:flex;gap:8px}.gcards .card{flex:1;padding:12px;margin-top:0}
+.fab{position:absolute;right:14px;bottom:18px;height:46px;border-radius:23px;background:var(--primary);color:var(--pfg);display:flex;gap:8px;align-items:center;padding:0 18px;font-weight:500}
+.fab svg{width:18px;height:18px}
+
+/* phone nav open */
+.scrim{position:absolute;inset:0;background:oklch(0 0 0/.55)}
+.sheet{position:absolute;left:0;top:0;bottom:0;width:calc(100% - 72px);background:var(--navsheet);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.sheet .sbx{height:30px}
+.sheet .nh{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--border);height:60px}
+.tile{width:36px;height:36px;border-radius:9px;background:var(--primary);color:var(--pfg);display:grid;place-items:center;flex:none}
+.tile svg{width:20px;height:20px}
+.sheet .nm{font-size:22px;font-weight:600;flex:1}
+.nav{padding:8px;display:flex;flex-direction:column;gap:2px;flex:1}
+.ni{height:46px;display:flex;align-items:center;gap:14px;padding:0 14px;border-radius:10px;font-size:17px}
+.ni svg{width:21px;height:21px}
+.ni.on{background:var(--navsel);font-weight:600}
+.ni.sub{height:40px;padding-left:50px;font-size:15px;color:var(--mfg)}
+.ni.soon{color:var(--mfg)}.ni .sn{margin-left:auto;font-size:11px;letter-spacing:.08em}
+.glab{font-size:13px;color:var(--mfg);padding:8px 14px 2px}
+.nsep{height:1px;background:var(--border);margin:6px 14px}
+.bdg{position:relative}.bdg i{position:absolute;right:-9px;top:-7px;min-width:17px;height:17px;border-radius:9px;background:var(--primary);color:var(--pfg);font-weight:600;font-size:10.5px;line-height:17px;font-style:normal;text-align:center;padding:0 4px;box-shadow:0 0 0 2px var(--navsheet)}
+.nfoot{border-top:1px solid var(--border);padding:8px 8px 18px}
+.dark .neutralsheet{--navsheet:oklch(.27 0 0);--navsel:oklch(.33 0 0)}
+.light .neutralsheet{--navsheet:oklch(1 0 0);--navsel:oklch(.95 0 0)}
+.lt{display:grid;place-items:center;flex:none}.lt svg{display:block;overflow:visible}
+/* dialog */
+.dbar{height:56px;display:flex;align-items:center;gap:4px;padding:0 8px 0 4px;border-bottom:1px solid var(--border)}
+.dbar .t{font-size:20px;font-weight:600}
+.back{color:var(--primary)}.back svg{width:24px;height:24px}
+.fld{margin:14px 16px 0}.fld label{display:block;font-size:13px;color:var(--mfg);margin-bottom:6px}
+.fld div{height:44px;border-radius:10px;background:var(--field);box-shadow:inset 0 0 0 1px var(--input);display:flex;align-items:center;padding:0 12px;font-size:16px}
+.dfoot{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 22px;border-top:1px solid var(--border);display:flex;gap:10px;background:var(--card)}
+.dfoot span{flex:1;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:500;box-shadow:inset 0 0 0 1px var(--input)}
+.dfoot span.p{background:var(--primary);color:var(--pfg);box-shadow:none}
+
+/* ---- desktop ---- */
+.desk{width:1180px;height:600px;border-radius:14px;overflow:hidden;display:flex;box-shadow:0 0 0 1px var(--border),0 0 0 8px var(--frame);background:var(--bg)}
+.side{width:244px;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:8px;font-size:14px}
+.side{padding:0!important}.side .nv{padding:8px;display:flex;flex-direction:column;flex:1}
+.brand{display:flex;gap:10px;align-items:center;height:56px;padding:0 14px;flex:none}.brand .tile{width:30px;height:30px;border-radius:8px}.brand .tile svg{width:17px;height:17px}
+.brand b{font-size:15px}
+.si{height:32px;display:flex;align-items:center;gap:10px;padding:0 8px;border-radius:8px}
+.si svg{width:16px;height:16px}
+.si.on{background:var(--sidesel);font-weight:500}
+.si.sub{padding-left:34px;color:var(--mfg);height:28px;font-size:13.5px}
+.si .cv{margin-left:auto;color:var(--mfg);width:14px;height:14px}
+.sgl{font-size:12px;color:var(--mfg);padding:10px 8px 4px}
+.ssep{height:1px;background:var(--border);margin:8px 6px}
+.si .bdg i{right:-7px;top:-6px;min-width:15px;height:15px;font-size:9.5px;line-height:15px;box-shadow:0 0 0 2px var(--side)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.bar{height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--border)}
+.bar .t{font-size:14px;font-weight:500}
+.vs{width:1px;height:16px;background:var(--border)}
+.btn{height:32px;border-radius:9px;padding:0 12px;display:inline-flex;gap:6px;align-items:center;font-size:13.5px;font-weight:500;background:var(--primary);color:var(--pfg)}
+.btn svg{width:15px;height:15px}
+.dcards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dcards .card{margin:0}
+.desk .rev{margin:0 0 16px}
+.bar .bell{width:32px;height:32px}
+
+</style></head>
+<body>
+<h1>Tinted header: every accent, phone and desktop</h1>
+<p class="s">Rev 8, 2026-12-09 (logos updated to the app marks mock rev 4: torn-receipt Expenses, no Jarvis; desktop B dropped, so desktop shows today's layout with the new logo). Rev 7, 2026-12-09 (an App toggle swaps in each app's logo, name and accent: Expenses, PBJ Chalet, LegoDB, Jarvis; marks copied from the app marks mock rev 2. Dropped: nav open A, desktop C and D). Rev 6, 2026-12-09 (Tint: None, and a Header button toggle that puts the logo where the hamburger is; the page opens on BS's new combination, no tint + D2 logo as the menu button). Rev 5, 2026-12-08 (Logo toggle: A2 and D2 copied from the app marks mock, <code>design/app-marks/index.html</code> rev 2. BS: no × in the nav, no line under the sidebar's brand row, action box left as is; no tinted desktop sidebar, dialog bar neutral; nav and sidebar tint only their header row; leaning to the grey line under the header), from concept 5 on the <a href="index.html" style="color:inherit">concepts page</a> (kept as the reference). The header, and the iOS status area above it, take a faint tint of the app's accent. Everything here is the package's real tokens except the tint itself, which is new. Use the bar below to flip theme, tint strength, the line under the header, and the accent for the layout sections. Contrast is measured in the browser under each frame (red = fails).</p>
+<p class="why"><b>Found measuring:</b> in light mode the package's grey text (group labels like "Entities", sub-items like "2026 Essential") is 4.6:1 on the page but 3.7–4.3:1 on <i>any</i> tint, even Subtle, so a tinted nav fails AA. This page darkens grey text on tinted surfaces in light mode (L .556 → .48), which gives 4.74:1 or better everywhere. Building any tinted nav means shipping that too. Checked: every item passes in both themes × 3 strengths × 6 accents.</p>
+
+<div class="ctl">
+  <div class="grp" data-g="mode"><span>Theme</span><button class="b on" data-v="dark">Dark</button><button class="b" data-v="light">Light</button></div>
+  <div class="grp" data-g="str"><span>Tint</span><button class="b on" data-v="none">None</button><button class="b" data-v="subtle">Subtle</button><button class="b" data-v="medium">Medium</button><button class="b" data-v="strong">Strong</button></div>
+  <div class="grp" data-g="rule"><span>Line under header</span><button class="b" data-v="accent">Accent 45%</button><button class="b on" data-v="grey">Grey</button><button class="b" data-v="none">None</button></div>
+  <div class="grp" data-g="app"><span>App</span></div>
+  <div class="grp" data-g="logo"><span>Logo</span><button class="b" data-v="today">Today</button><button class="b" data-v="A2">A2 · outline</button><button class="b on" data-v="D2">D2 · tinted hollow</button></div>
+  <div class="grp" data-g="btn"><span>Header button</span><button class="b" data-v="menu">≡ Menu</button><button class="b on" data-v="logo">Logo</button></div>
+  <div class="grp" data-g="acc"><span>Accent (sections 2–3)</span></div>
+</div>
+
+<h2>1. Every accent</h2>
+<p class="why">Expenses' Overview in each accent the Appearance card offers. Neutral has no hue, so its "tint" is just a lighter grey: tinting can't brand a neutral app, it only lifts the header off the page.</p>
+<div class="row" id="all"></div>
+
+<h2>2. Phone layouts</h2>
+<p class="why">Pick the accent above. <b>Nav open:</b> the sheet is neutral grey; only its brand row takes the tint (when Tint isn't None), lining up with the page header it covers. <b>Full-screen dialog:</b> bar neutral (BS), so a dialog reads as a step away from the app.</p>
+<div class="row" id="phones"></div>
+
+<h2>3. Desktop: neutral sidebar</h2>
+<p class="why">Today's layout (sidebar and top bar neutral; the brand row is 56px to line up with the top bar); only the brand row's logo changes, following the App and Logo toggles.</p>
+<div id="desks"></div>
+
+<script>
+const I = {
+  menu:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+  bell:'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+  receipt:'<svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>',
+  chalet:'<svg viewBox="1.7 5.2 20.6 12.2" style="height:auto;aspect-ratio:20.6/12.2;stroke-width:1.3"><path d="M2.1 9.9L3.9 8.7H11.65"/><path d="M10.7 9.76L13.85 5.5L17.06 9.57"/><path d="M15.8 8.7H19.9V6.3H21.2V11.3"/><path d="M6.35 12.4L13.93 8.55L22 12.2"/><path d="M3.06 10V17.2"/><path d="M7.65 12.9V17.2"/><path d="M21.4 12.5V17.2"/><path d="M3 17.2H21.4"/><path d="M2 13.65L3.06 13H4.9"/></svg>',
+  inbox:'<svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+  cv:'<svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="m9 18 6-6-6-6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="m6 9 6 6 6-6"/></svg>',
+  home:'<svg viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  brief:'<svg viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>',
+  user:'<svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  grid:'<svg viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>',
+  calc:'<svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  chart:'<svg viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>',
+  rep:'<svg viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+  arch:'<svg viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+  cam:'<svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  panel:'<svg viewBox="0 0 24 24" style="width:16px;height:16px"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>',
+};
+
+/* ---- App marks A2 and D2, copied from design/app-marks/index.html rev 4 (2026-12-09 11:31). Only
+   the Expenses and Chalet marks; same drawings, sizes and stroke rules as there. ---- */
+const K = 'var(--tilebg)';
+const p = (d, extra='') => `<path d="${d}"${extra}/>`;
+const CHALET = ["M2.1 9.9L3.9 8.7H11.65","M10.7 9.76L13.85 5.5L17.06 9.57","M15.8 8.7H19.9V6.3H21.2V11.3","M6.35 12.4L13.93 8.55L22 12.2","M3.06 10V17.2","M7.65 12.9V17.2","M21.4 12.5V17.2","M3 17.2H21.4","M2 13.65L3.06 13H4.9"];
+const CHALET_SMALL = ["M2.1 9.9L3.9 8.7H11.65","M10.7 9.76L13.85 5.5L17.06 9.57","M6.35 12.4L13.93 8.55L22 12.2","M3.06 10V17.2","M21.4 12.5V17.2","M3 17.2H21.4"];
+const CHALET_SIL = "M3.06 17.2V10L2.1 9.9L3.9 8.7H10.75L13.85 5.5L16.7 9.1H19.9V6.3H21.2V12.5L22 12.2V17.2Z";
+const DOLLAR = "M16.5 7.4C15.9 5.9 14.2 5 12 5C9.3 5 7.6 6.4 7.6 8.4C7.6 13 16.5 10.8 16.5 15.6C16.5 17.7 14.6 19 12 19C9.6 19 7.9 18 7.3 16.4";
+const CUBE = "M12 6L19 9.5V17.5L12 21L5 17.5V9.5Z";
+const BRICK = p(CUBE)+p("M5 9.5L12 13L19 9.5")+p("M12 13V21");
+const STUD_SIDE = "M8.8 8.4V10A3.2 1.6 0 0 0 15.2 10V8.4";
+const TORN_X = "M5 16V4.5A1.5 1.5 0 0 1 6.5 3H17.5A1.5 1.5 0 0 1 19 4.5V16L17.25 14.5L15.5 16L13.75 14.5L12 16L10.25 14.5L8.5 16L6.75 14.5Z";
+/* The $ at 70% size, its top at y 6.2, so the tear (y 14.5 to 16) leaves 67-78% of it showing.
+   Clipped to the receipt's inside. {ID} is unique per render; {SWS} restores the line weight the scale takes away. */
+const DOLLAR_TF = 'translate(3.6 4.24) scale(0.7)';
+const halfDollar = (cls='') => `<clipPath id="c{ID}"><path d="${TORN_X}"/></clipPath><g clip-path="url(#c{ID})"${cls ? ` class="${cls}"` : ''}><g transform="${DOLLAR_TF}" style="stroke-width:{SWS}">${p(DOLLAR)+p("M12 2.8V21.2")}</g></g>`;
+
+/* Outline marks: stroke only. vb is cropped to the drawing, so "scale" is its real size. */
+const OUT = {
+  exp: {vb:'4.2 2.2 15.6 14.6', full:p(TORN_X)+halfDollar(), small:p(TORN_X)+halfDollar()},
+  cha: {vb:'1.7 5.2 20.6 12.2', full:CHALET.map(d=>p(d)).join(''), small:CHALET_SMALL.map(d=>p(d)).join('')},
+  lego:{vb:'4 5.2 16 17.2', full:BRICK+'<path class="kf" d="'+STUD_SIDE+'"/><ellipse class="kf" cx="12" cy="8.4" rx="3.2" ry="1.6"/>', small:BRICK+'<path class="kf" d="'+STUD_SIDE+'"/><ellipse class="kf" cx="12" cy="8.4" rx="3.2" ry="1.6"/>'},
+};
+/* Filled marks: solid shapes; knockouts (.k) are drawn in the tile's own background. */
+const FILL = {
+  exp: {vb:'4.2 2.2 15.6 14.6', full:p(TORN_X,' class="f"')+halfDollar('k'), small:p(TORN_X,' class="f"')+halfDollar('k')},
+  cha: {vb:'1.7 5.2 20.6 12.2', full:p(CHALET_SIL,' class="f"')+`<g class="k">${p("M6.35 12.4L13.93 8.55L21.4 11.9")+p("M7.65 13.4V17.2")}</g>`, small:p(CHALET_SIL,' class="f"')+`<g class="k">${p("M6.35 12.4L13.93 8.55L21.4 11.9")}</g>`},
+  lego:{vb:'4 5.2 16 17.2', full:p(CUBE,' class="f"')+`<g class="k">${p("M5 9.5L12 13L19 9.5")+p("M12 13V21")+p(STUD_SIDE)}<ellipse cx="12" cy="8.4" rx="3.2" ry="1.6"/></g>`, small:p(CUBE,' class="f"')+`<g class="k">${p("M5 9.5L12 13L19 9.5")+p("M12 13V21")}<ellipse cx="12" cy="8.4" rx="3.2" ry="1.6"/></g>`},
+};
+const DIRS = {
+  A2:{set:OUT, tile:'solid', scale:.84, px:2},
+  D2:{set:FILL, tile:'tint', scale:.64, px:1.5},
+};
+let uid = 0;
+/* surf: the CSS variable the tile sits on, so a hollow tile is opaque in that colour. */
+function logo(key, size, rad, surf){
+  if (st.logo === 'today') return `<span class="tile" style="width:${size}px;height:${size}px;border-radius:${rad}px">${key==='cha'?I.chalet:key==='exp'?I.receipt:key==='lego'?I.grid:I.gear}</span>`;
+  const D = DIRS[st.logo], m = D.set[key];
+  const [, , vbw, vbh] = m.vb.split(' ').map(Number);
+  const box = size * D.scale * (m.s || 1);
+  const w = vbw >= vbh ? box : box * vbw / vbh, h = w * vbh / vbw;
+  const small = size <= 16;
+  const px = small ? Math.max(1.25, D.px * .8) : Math.max(D.px, D.px * size / 36 * .6);
+  const sw = px * vbw / w;
+  const bw = size <= 16 ? 1.25 : size <= 36 ? 1.5 : size * .035;
+  let bg, fg, tb, bd = '';
+  if (D.tile === 'solid'){ bg = 'var(--primary)'; fg = 'var(--pfg)'; tb = 'var(--primary)'; }
+  else { tb = `color-mix(in oklab,var(--primary) 14%,var(${surf}))`; bg = tb; fg = 'var(--primary)'; bd = `box-shadow:inset 0 0 0 ${bw}px var(--primary);`; }
+  const id = uid++;
+  return `<div class="lt" style="width:${size}px;height:${size}px;border-radius:${rad}px;background:${bg};color:${fg};--tilebg:${tb};${bd}">`
+    + `<svg class="t${id}" viewBox="${m.vb}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="fill:none;stroke:currentColor;stroke-width:${sw.toFixed(3)};stroke-linecap:round;stroke-linejoin:round">`
+    + `<style>.t${id} .f{fill:currentColor;stroke:none}.t${id} .k{stroke:${K};fill:none}.t${id} .kf{fill:${K}}</style>${(small ? m.small : m.full).replaceAll('{ID}', id).replaceAll('{SWS}', (sw / 0.7).toFixed(3))}</svg></div>`;
+}
+
+/* Package accent primaries (globals.css), light / dark. */
+const ACC = {
+  neutral:{h:0,c:0,L:['oklch(.205 0 0)','oklch(.985 0 0)'],D:['oklch(.922 0 0)','oklch(.205 0 0)']},
+  blue:{h:258,c:1,L:['oklch(.55 .19 258)','oklch(.985 0 0)'],D:['oklch(.72 .16 258)','oklch(.18 .03 258)']},
+  green:{h:150,c:1,L:['oklch(.54 .148 150)','oklch(.985 0 0)'],D:['oklch(.72 .15 150)','oklch(.18 .03 150)']},
+  violet:{h:300,c:1,L:['oklch(.55 .2 300)','oklch(.985 0 0)'],D:['oklch(.72 .17 300)','oklch(.18 .03 300)']},
+  teal:{h:205,c:1,L:['oklch(.54 .092 205)','oklch(.985 0 0)'],D:['oklch(.72 .122 205)','oklch(.18 .03 205)']},
+  magenta:{h:340,c:1,L:['oklch(.55 .19 340)','oklch(.985 0 0)'],D:['oklch(.72 .16 340)','oklch(.18 .03 340)']},
+};
+/* MOCKED tint ramps: [header L, C, selection L, C]. Teal's chroma is capped by its gamut. */
+const STR = {
+  dark:{subtle:[.185,.022,.25,.035],medium:[.205,.035,.27,.045],strong:[.235,.05,.30,.06]},
+  light:{subtle:[.968,.012,.935,.03],medium:[.95,.028,.91,.045],strong:[.925,.045,.88,.065]},
+};
+const APPS = {
+  exp:{name:'Expenses', acc:'magenta'}, cha:{name:'PBJ Chalet', acc:'green'},
+  lego:{name:'LegoDB', acc:'blue'},
+};
+const st = {mode:'dark', str:'none', rule:'grey', acc:'magenta', logo:'D2', btn:'logo', app:'exp'};
+const tsurf = (s) => st.str==='none' ? s : '--tint';
+
+function vars(acc){
+  const a = ACC[acc], d = st.mode==='dark', [tl,tc,sl,sc] = STR[st.mode][st.str==='none'?'medium':st.str];
+  const [p,pf] = d ? a.D : a.L, k = a.c * (acc==='teal' ? .7 : 1);
+  const tint = `oklch(${tl} ${(tc*k).toFixed(3)} ${a.h})`, tint2 = `oklch(${sl} ${(sc*k).toFixed(3)} ${a.h})`;
+  // Today's package values for the nav sheet and sidebar, for the "as today" parts.
+  const navsheet = d ? (a.c ? `oklch(.27 .03 ${a.h})` : 'oklch(.27 0 0)') : 'oklch(1 0 0)';
+  const navsel = d ? (a.c ? `oklch(.33 .04 ${a.h})` : 'oklch(.33 0 0)') : (a.c ? `oklch(.94 .045 ${a.h})` : 'oklch(.95 0 0)');
+  return `--primary:${p};--pfg:${pf};--tint:${tint};--tint2:${tint2};--navsheet:${navsheet};--navsel:${navsel};--side:${d?'oklch(.205 0 0)':'oklch(.985 0 0)'};--sidesel:${d?'oklch(.269 0 0)':'oklch(.97 0 0)'}`;
+}
+const sb = (t) => `<div class="sb ${t?'tinted':''}">9:25<span class="r">▂▄▆ ◔ ▮</span></div>`;
+/* Header button: the hamburger, or the app's logo doing the hamburger's job (a build needs aria-label="Open menu"). */
+const hdr = (title, act, key=st.app) => `<div class="hdr tinted">${st.btn==='logo' ? `<span class="ib menu logo">${logo(key,34,9,tsurf('--bg'))}</span>` : `<span class="ib menu">${I.menu}</span>`}<span class="ttl" data-m="title">${title}</span><span class="sp"></span>${act}<span class="bell">${I.bell}</span></div>`;
+const expBody = `<div class="body"><span class="chip">Year <b>2026</b> ⌄</span>
+  <div class="rev">${I.inbox}2 expenses to review<span class="cv">${I.cv}</span></div>
+  <div class="card"><div class="h">${I.home}PB&amp;J Chalet<span class="cv">${I.cv}</span></div><div class="big">$30,640</div><div class="dn">↓ 17% less than 2025 so far</div>
+    <div class="nx">Next<b>Dec 9 · PPL Electricity</b><span>~$184.24</span></div></div>
+  <div class="card"><div class="h">${I.brief}PB&amp;J Innovations<span class="cv">${I.cv}</span></div><div class="big">$4,385</div><div class="up">↑ 216% more than 2025 so far</div>
+    <div class="nx">Next<b>Dec 9 · AT&amp;T Wireless</b><span>$200.58</span></div></div></div>
+  <span class="fab">${I.cam}Add Receipt</span>`;
+const expPhone = (cls='', key=st.app) => `<div class="phone ${cls}">${sb(1)}${hdr('Overview',`<span class="ib act">${I.plus}</span>`, key)}${expBody}</div>`;
+const chaPhone = () => `<div class="phone">${sb(1)}${hdr('Dashboard',`<span class="ib">${I.refresh}</span>`)}<div class="body">
+  <div class="gcards"><div class="card"><div class="small">Arrives in 3 days</div><div style="font-size:20px;font-weight:700;margin-top:6px;line-height:1.15">Ariel Brown</div><div class="small" style="color:var(--fg)">Fri 12/11 → Sun 12/13</div><div class="small" style="margin-top:8px;color:var(--fg)">2 nights · 6 guests</div><div style="margin-top:6px"><b style="font-size:18px">$659</b> <span class="small">total rent</span></div></div>
+  <div class="card"><div class="small">Arrives in 26 days</div><div style="font-size:20px;font-weight:700;margin-top:6px;line-height:1.15">Erika Reyes Rodriguez</div><div class="small" style="color:var(--fg)">Sun 1/3 → Thu 1/7</div><div class="small" style="margin-top:8px;color:var(--fg)">4 nights · 4 guests</div><div style="margin-top:6px"><b style="font-size:18px">$937</b> <span class="small">total rent</span></div></div></div>
+  <div class="small" style="margin:22px 4px 8px;letter-spacing:.08em">METRICS 2026</div>
+  <div class="gcards"><div class="card"><div class="small">This year</div><div class="big" style="font-size:22px">$30,778</div><div class="small">2026 realised, after fees</div></div>
+  <div class="card"><div class="small">Avg nightly rate</div><div class="big" style="font-size:22px">$323</div><div class="small">153 nights</div></div></div></div></div>`;
+function expNav(variant){ // A: brand row tinted only; B: whole sheet tinted
+  const neutral = variant==='B';
+  return `<div class="phone">${sb(1)}${hdr('Overview',`<span class="ib act">${I.plus}</span>`)}${expBody}<div class="scrim"></div>
+  <div class="sheet ${neutral?'neutralsheet':''}"><div class="sbx tinted"></div>
+   <div class="nh tinted">${logo(st.app,36,10,tsurf('--navsheet'))}<span class="nm" data-m="brand">${APPS[st.app].name}</span></div>
+   <div class="nav"><div class="ni on">${I.grid}Overview</div><div class="glab" data-m="group label">Entities</div>
+   <div class="ni">${I.home}PB&amp;J Chalet<span style="margin-left:auto;color:var(--mfg)">${I.down}</span></div><div class="ni sub" data-m="sub-item">2026 Essential</div><div class="ni sub">2026 Not Essential</div>
+   <div class="ni">${I.brief}PB&amp;J Innovations</div><div class="ni">${I.user}Personal</div><div class="nsep"></div>
+   <div class="ni"><span class="bdg">${I.inbox}<i>2</i></span>Review</div><div class="ni"><span class="bdg">${I.calc}<i>1</i></span>Upcoming</div><div class="ni">${I.chart}Spending</div><div class="ni">${I.rep}Recurring</div></div></div></div>`;
+}
+function dlg(variant){
+  const t = variant==='B';
+  return `<div class="phone short">${sb(t)}<div class="dbar ${t?'tinted':''}"><span class="ib back" data-m="‹">${I.back}</span><span class="t" data-m="dialog title">Expense</span></div>
+   <div class="fld"><label>Description</label><div>AT&amp;T Wireless - Dec26</div></div>
+   <div class="fld"><label>Amount</label><div>$200.58</div></div>
+   <div class="fld"><label>Date</label><div>Dec 9, 2026</div></div>
+   <div class="dfoot" style="background:var(--bg)"><span>Cancel</span><span class="p">Save</span></div></div>`;
+}
+function desk(variant){
+  const bar = variant==='B' || variant==='C', bt = variant==='C' || variant==='D';
+  const si = (ic,l,o='') => `<div class="si ${o}">${ic}<span>${l}</span></div>`;
+  return `<div class="desk"><div class="side">
+    <div class="brand ${bt?'tinted':''}">${logo(st.app,28,8,bt?tsurf('--side'):'--side')}<b data-m="brand">${APPS[st.app].name}</b></div><div class="nv">
+    ${si(I.grid,'Overview','on')}<div class="sgl" data-m="group label">Entities</div>
+    <div class="si">${I.home}<span>PB&amp;J Chalet</span><svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+    <div class="si sub" data-m="sub-item">2026 Essential</div><div class="si sub">2026 Not Essential</div><div class="si sub">2025</div>
+    ${si(I.brief,'PB&amp;J Innovations')}${si(I.user,'Personal')}<div class="ssep"></div>
+    <div class="si"><span class="bdg">${I.inbox}<i>2</i></span><span>Review</span></div><div class="si"><span class="bdg">${I.calc}<i>1</i></span><span>Upcoming</span></div>
+    ${si(I.chart,'Spending')}${si(I.rep,'Recurring')}${si(I.arch,'Archive')}<div style="flex:1"></div>${si(I.gear,'Settings')}</div></div>
+   <div class="main"><div class="bar ${bar?'tinted':''}"><span style="color:var(--mfg)">${I.panel}</span><span class="vs"></span><span class="t" data-m="bar title">Overview</span>
+     <span class="chip" style="height:28px;font-size:13px">Year <b>2026</b> ⌄</span><span class="sp"></span><span class="btn">${I.cam}Add Receipt</span><span class="bell">${I.bell}</span></div>
+    <div style="padding:22px"><div class="rev">${I.inbox}2 expenses to review<span class="cv">${I.cv}</span></div>
+     <div class="dcards">
+      <div class="card"><div class="h">${I.home}PB&amp;J Chalet</div><div class="big">$30,640</div><div class="dn">↓ 17% less than 2025 so far</div><div class="nx">Next<b>Dec 9 · PPL Electricity</b><span>~$184.24</span></div></div>
+      <div class="card"><div class="h">${I.brief}PB&amp;J Innovations</div><div class="big">$4,385</div><div class="up">↑ 216% more than 2025 so far</div><div class="nx">Next<b>Dec 9 · AT&amp;T Wireless</b><span>$200.58</span></div></div>
+      <div class="card"><div class="h">${I.user}Personal</div><div class="big">$8,486</div><div class="up">↑ 2104% more than 2025 so far</div><div class="nx">Next<b>nothing in 30 days</b><span></span></div></div>
+     </div></div></div></div>`;
+}
+const wrap = (html, label, acc) => `<div><h3>${label}</h3><div class="frame" style="${vars(acc)}">${html}</div><div class="meas"></div></div>`;
+
+function render(){
+  document.documentElement.className = `${st.mode} rule-${st.rule}${st.str==='none'?' tint-none':''}`;
+  document.getElementById('all').innerHTML = Object.keys(ACC).map(k => wrap(expPhone(), k[0].toUpperCase()+k.slice(1), k)).join('');
+  const a = st.acc;
+  document.getElementById('phones').innerHTML = [
+    wrap(expPhone(), APPS[st.app].name + ' · Overview', a), wrap(chaPhone(), APPS[st.app].name + ' · Dashboard layout', a),
+    wrap(expNav('B'), 'Nav open · brand row tinted, sheet neutral', a),
+    wrap(dlg('A'), 'Full-screen dialog · bar neutral', a),
+  ].join('');
+  document.getElementById('desks').innerHTML = [
+    ['A','Desktop · today\'s layout, new logo'],
+  ].map(([v,l]) => wrap(desk(v), l, a)).join('<div style="height:28px"></div>');
+  document.querySelectorAll('#desks .meas').forEach(m => m.classList.add('dmeas'));
+  measure();
+}
+
+/* Contrast, measured: colours painted to a canvas and read back as sRGB. */
+const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+const cx = cv.getContext('2d', {willReadFrequently:true});
+function rgb(col){ cx.clearRect(0,0,1,1); cx.fillStyle = col; cx.fillRect(0,0,1,1); return [...cx.getImageData(0,0,1,1).data]; }
+function solid(el){ for(let e = el; e; e = e.parentElement){ const p = rgb(getComputedStyle(e).backgroundColor); if(p[3] === 255) return p; } return rgb(getComputedStyle(document.body).backgroundColor); }
+const lum = ([r,g,b]) => [r,g,b].map(v => { v/=255; return v<=.04045 ? v/12.92 : ((v+.055)/1.055)**2.4; }).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+const ratio = (a,b) => { const [x,y] = [lum(a),lum(b)].sort((p,q)=>q-p); return (x+.05)/(y+.05); };
+function measure(){
+  document.querySelectorAll('.frame').forEach(f => {
+    const parts = [], hd = f.querySelector('.hdr.tinted,.bar.tinted,.dbar.tinted,.side.tinted');
+    const menu = f.querySelector('.hdr .menu'), lt = menu && menu.querySelector('.lt,.tile');
+    if(lt){ parts.push(['logo glyph', ratio(rgb(getComputedStyle(lt).color), solid(lt)), 3]); parts.push(['logo vs header', ratio(rgb(getComputedStyle(menu).color), solid(menu)), 3]); }
+    else if(menu) parts.push(['menu icon', ratio(rgb(getComputedStyle(menu).color), solid(menu)), 3]);
+    f.querySelectorAll('[data-m]').forEach(e => {
+      const big = parseFloat(getComputedStyle(e).fontSize) >= 18.66 || e.dataset.m === '‹';
+      parts.push([e.dataset.m, ratio(rgb(getComputedStyle(e).color), solid(e)), big ? 3 : 4.5]);
+    });
+    const tinted = f.querySelector('.tinted'); const page = f.querySelector('.body,.main>div:last-child,.fld');
+    if(tinted && page && st.str!=='none') parts.push(['tint vs page', ratio(solid(tinted), solid(page)), 0]);
+    f.nextElementSibling.innerHTML = 'measured: ' + parts.map(([n,r,need]) => {
+      const bad = need && r < need; return `<span style="${bad?'color:var(--neg);font-weight:600':''}">${n} ${r.toFixed(2)}:1${bad?` (needs ${need})`:''}</span>`;
+    }).join(' · ');
+  });
+}
+
+const ag = document.querySelector('[data-g=acc]');
+document.querySelector('[data-g=app]').innerHTML += Object.keys(APPS).map(k => `<button class="b ${k===st.app?'on':''}" data-v="${k}"><i class="dot" style="background:${ACC[APPS[k].acc].L[0]}"></i>${APPS[k].name}</button>`).join('');
+ag.innerHTML += Object.keys(ACC).map(k => `<button class="b ${k===st.acc?'on':''}" data-v="${k}"><i class="dot" style="background:${ACC[k].L[0]}"></i>${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+document.querySelectorAll('.ctl .grp').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  st[{mode:'mode',str:'str',rule:'rule',acc:'acc',logo:'logo',btn:'btn',app:'app'}[g.dataset.g]] = b.dataset.v;
+  if (g.dataset.g === 'app'){ st.acc = APPS[st.app].acc; ag.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === st.acc)); }
+  g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  render();
+}));
+render();
+</script>
+</body></html>

@@ -33,6 +33,7 @@
   --color-sidebar: var(--sidebar);
   --color-nav-sheet: var(--nav-sheet);
   --color-nav-sheet-accent: var(--nav-sheet-accent);
+  --color-header-tint: var(--header-tint);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -192,11 +193,16 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  /* The phone nav's background and its current-page row (UX Designer Decisions (92)). In
-     light mode they are the sidebar's own; only dark mode lifts and tints them. */
-  /* Light: the phone nav stays white; the current page takes the accent tint (UX (98)). */
+  /* The phone nav's background and its current-page row, neutral under every accent
+     (UX (147), superseding (92)'s dark tint and (98)'s light accent selection). */
   --nav-sheet: oklch(1 0 0);
   --nav-sheet-accent: oklch(0.95 0 0);
+  /* (147): the phone header and the phone nav's brand row take a faint tint of the accent,
+     so a phone shows which app it is. Each accent sets its hue below; neutral is grey.
+     Grey text on it steps darker in light mode: .556 is 3.7-4.3:1 on any tint, .48 is
+     4.74:1 or better. */
+  --header-tint: oklch(0.968 0 0);
+  --header-muted-foreground: oklch(0.48 0 0);
 }
 
 .dark {
@@ -266,11 +272,12 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-  /* (92): one step lighter than a card, so the phone nav separates from the page. Each
-     accent below adds a faint tint at the same lightness. Text 14.3:1 or better, muted
-     text 5.8:1 or better, under every accent. */
+  /* (92): one step lighter than a card, so the phone nav separates from the page. Neutral
+     under every accent since (147). */
   --nav-sheet: oklch(0.27 0 0);
   --nav-sheet-accent: oklch(0.33 0 0);
+  --header-tint: oklch(0.185 0 0);
+  --header-muted-foreground: oklch(0.708 0 0);
 }
 
 @layer base {
@@ -321,7 +328,7 @@ html[data-preset="rhea"] {
   gray in every option — that's deliberate, not a limitation: it's the same
   pattern shadcn's own theme picker and most production dashboards use,
   since fully-tinted backgrounds usually hurt legibility. The one exception
-  is the phone nav's faint tint in dark mode (--nav-sheet, UX (92)). Toggle with
+  is the phone header's faint tint (--header-tint, UX (147)). Toggle with
   [data-color] on <html>; see components/theme-lab.tsx.
 */
 /* Blue sets no --link triple deliberately: the :root/.dark fallback is already
@@ -338,7 +345,7 @@ html[data-color="blue"] {
   --chart-5: oklch(0.35 0.14 258);
   --sidebar-primary: oklch(0.55 0.19 258);
   --sidebar-ring: oklch(0.7 0.13 258);
-  --nav-sheet-accent: oklch(0.94 0.045 258);
+  --header-tint: oklch(0.968 0.012 258);
 }
 html.dark[data-color="blue"] {
   --primary: oklch(0.72 0.16 258);
@@ -347,8 +354,7 @@ html.dark[data-color="blue"] {
   --ring: oklch(0.6 0.15 258);
   --sidebar-primary: oklch(0.72 0.16 258);
   --sidebar-ring: oklch(0.6 0.15 258);
-  --nav-sheet: oklch(0.27 0.03 258);
-  --nav-sheet-accent: oklch(0.33 0.04 258);
+  --header-tint: oklch(0.185 0.022 258);
 }
 
 /* Green's --primary was oklch(0.55 0.16 150): outside sRGB, so the browser clipped it and
@@ -374,7 +380,7 @@ html[data-color="green"] {
   --link: oklch(0.50 0.13 150);
   --link-hover: oklch(0.42 0.11 150);
   --link-active: oklch(0.36 0.09 150);
-  --nav-sheet-accent: oklch(0.94 0.045 150);
+  --header-tint: oklch(0.968 0.012 150);
 }
 html.dark[data-color="green"] {
   --primary: oklch(0.72 0.15 150);
@@ -387,8 +393,7 @@ html.dark[data-color="green"] {
   --link: oklch(0.72 0.16 150);
   --link-hover: oklch(0.80 0.14 150);
   --link-active: oklch(0.86 0.11 150);
-  --nav-sheet: oklch(0.27 0.03 150);
-  --nav-sheet-accent: oklch(0.33 0.04 150);
+  --header-tint: oklch(0.185 0.022 150);
 }
 
 html[data-color="violet"] {
@@ -408,7 +413,7 @@ html[data-color="violet"] {
   --link: oklch(0.50 0.16 300);
   --link-hover: oklch(0.42 0.17 300);
   --link-active: oklch(0.36 0.16 300);
-  --nav-sheet-accent: oklch(0.94 0.045 300);
+  --header-tint: oklch(0.968 0.012 300);
 }
 html.dark[data-color="violet"] {
   --primary: oklch(0.72 0.17 300);
@@ -422,8 +427,7 @@ html.dark[data-color="violet"] {
   --link: oklch(0.72 0.16 300);
   --link-hover: oklch(0.80 0.11 300);
   --link-active: oklch(0.86 0.08 300);
-  --nav-sheet: oklch(0.27 0.03 300);
-  --nav-sheet-accent: oklch(0.33 0.04 300);
+  --header-tint: oklch(0.185 0.022 300);
 }
 
 /* Teal and Magenta, added in v0.10.0 (UX Designer Decisions (136)). Every chroma is
@@ -449,7 +453,7 @@ html[data-color="teal"] {
   --link: oklch(0.50 0.085 205);
   --link-hover: oklch(0.42 0.071 205);
   --link-active: oklch(0.36 0.061 205);
-  --nav-sheet-accent: oklch(0.94 0.045 205);
+  --header-tint: oklch(0.968 0.008 205);
 }
 html.dark[data-color="teal"] {
   --primary: oklch(0.72 0.122 205);
@@ -461,8 +465,7 @@ html.dark[data-color="teal"] {
   --link: oklch(0.72 0.122 205);
   --link-hover: oklch(0.80 0.136 205);
   --link-active: oklch(0.86 0.11 205);
-  --nav-sheet: oklch(0.27 0.03 205);
-  --nav-sheet-accent: oklch(0.33 0.04 205);
+  --header-tint: oklch(0.185 0.015 205);
 }
 
 html[data-color="magenta"] {
@@ -480,7 +483,7 @@ html[data-color="magenta"] {
   --link: oklch(0.50 0.16 340);
   --link-hover: oklch(0.42 0.17 340);
   --link-active: oklch(0.36 0.156 340);
-  --nav-sheet-accent: oklch(0.94 0.04 340);
+  --header-tint: oklch(0.968 0.012 340);
 }
 html.dark[data-color="magenta"] {
   --primary: oklch(0.72 0.16 340);
@@ -492,8 +495,7 @@ html.dark[data-color="magenta"] {
   --link: oklch(0.72 0.16 340);
   --link-hover: oklch(0.80 0.14 340);
   --link-active: oklch(0.86 0.102 340);
-  --nav-sheet: oklch(0.27 0.03 340);
-  --nav-sheet-accent: oklch(0.33 0.04 340);
+  --header-tint: oklch(0.185 0.022 340);
 }
 
 html[data-color="rose"] {
@@ -513,7 +515,7 @@ html[data-color="rose"] {
   --link: oklch(0.50 0.16 20);
   --link-hover: oklch(0.42 0.16 20);
   --link-active: oklch(0.36 0.14 20);
-  --nav-sheet-accent: oklch(0.94 0.045 20);
+  --header-tint: oklch(0.968 0.012 20);
 }
 html.dark[data-color="rose"] {
   --primary: oklch(0.72 0.18 20);
@@ -527,7 +529,5 @@ html.dark[data-color="rose"] {
   --link: oklch(0.72 0.16 20);
   --link-hover: oklch(0.80 0.11 20);
   --link-active: oklch(0.86 0.07 20);
-  /* Rose keeps dark mode's neutral nav selection; restated so the light rule above,
-     which html[data-color] makes win over .dark, doesn't leak in. */
-  --nav-sheet-accent: oklch(0.33 0 0);
+  --header-tint: oklch(0.185 0.022 20);
 }

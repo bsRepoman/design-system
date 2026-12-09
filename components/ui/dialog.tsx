@@ -110,7 +110,8 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 /**
  * The header of a `fullScreen` dialog. On a phone, ‹ at the left closes it; give `onBack` when
  * back means something else, such as leaving an edit for the view. `action` sits at the title's
- * right. A title alone is a page title; with a `description` under it, it stays small.
+ * right. A title alone is a page title; with a `description` under it, it stays small. The ‹ is
+ * in the accent, like the phone header's menu button (UX (147)); the bar itself stays neutral.
  */
 function DialogBar({
   title,
@@ -134,7 +135,7 @@ function DialogBar({
       size="icon"
       aria-label={backLabel}
       onClick={onBack}
-      className="-my-2 -ml-2 size-11 shrink-0 min-[480px]:hidden [&_svg:not([class*='size-'])]:size-6"
+      className="-my-2 -ml-2 size-11 shrink-0 text-primary hover:text-primary min-[480px]:hidden [&_svg:not([class*='size-'])]:size-6"
     />
   )
   return (

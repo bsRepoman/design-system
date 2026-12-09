@@ -1,8 +1,9 @@
 "use client"
 
+import { AppMarkGlyph } from "@/components/ui/app-mark"
 import * as React from "react"
 import {
-  CameraIcon, ChartColumnIcon, ChevronDownIcon, ListIcon, PencilIcon, ReceiptIcon, RepeatIcon, Trash2Icon,
+  CameraIcon, ChartColumnIcon, ChevronDownIcon, ListIcon, PencilIcon, RepeatIcon, Trash2Icon,
   SettingsIcon, SettingsIcon as GearIcon, TagsIcon, UploadIcon,
 } from "lucide-react"
 
@@ -228,7 +229,7 @@ export default function ReleaseShowcase() {
   const titles: Record<string, string> = { expenses: "Expenses", "view:default": "Expenses", "view:supplies": "Expenses", spending: "Spending", recurring: "Recurring", lists: "Lists", settings: "Settings" }
   return (
     <Shell
-      brand={{ icon: <ReceiptIcon className="size-4" />, name: "Expenses", sub: "Chalet · Innovations · Personal" }}
+      brand={{ icon: <AppMarkGlyph mark="expenses" />, name: "Expenses", sub: "Chalet · Innovations · Personal" }}
       nav={[
         { key: "expenses", label: "Expenses", icon: ListIcon, children: [
           { key: "view:default", label: "Default view" },

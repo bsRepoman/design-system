@@ -13,6 +13,16 @@
       "require": "./dist/index.cjs"
     },
     "./appearance.css": "./dist/appearance.css",
+    "./app-mark": {
+      "types": "./dist/app-mark.d.ts",
+      "import": "./dist/app-mark.js",
+      "require": "./dist/app-mark.cjs"
+    },
+    "./app-marks": {
+      "types": "./dist/app-marks.d.ts",
+      "import": "./dist/app-marks.js",
+      "require": "./dist/app-marks.cjs"
+    },
     "./app-version-card": {
       "types": "./dist/app-version-card.d.ts",
       "import": "./dist/app-version-card.js",

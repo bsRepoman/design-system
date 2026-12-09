@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { AppMark } from "@/components/ui/app-mark"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -452,6 +453,31 @@ export default function Home() {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* App marks (UX Designer Decisions (146)): every mark at every size it ships at, in the
+            page's accent. Each app shows its own in its own accent. */}
+        <Card className="mt-4">
+          <CardHeader>
+            <CardTitle>App marks</CardTitle>
+            <CardDescription>
+              AppMark: a tinted hollow tile with the filled mark at 28px and up, a solid tile with
+              the outline mark at 16px. AppMarkGlyph is the mark alone, for Shell&apos;s brand tile.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {(["expenses", "chalet", "lego"] as const).map((mark) => (
+              <div key={mark} className="flex flex-wrap items-end gap-5">
+                <span className="w-20 self-center text-sm font-medium capitalize">{mark}</span>
+                {[16, 28, 36, 60, 120].map((size) => (
+                  <div key={size} className="flex flex-col items-center gap-1.5">
+                    <AppMark mark={mark} size={size} surface="var(--card)" />
+                    <span className="text-xs text-muted-foreground tabular-nums">{size}</span>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
 
         {/* Added 2026-09-09 with the four wrappers over primitives base-ui already
             shipped. The showcase demos what the package exports; a component that

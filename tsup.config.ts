@@ -12,6 +12,7 @@ export default defineConfig({
     index: "components/ui/index.ts",
     ...componentEntries,
     utils: "lib/utils.ts",
+    "app-marks": "lib/app-marks.ts",
     theme: "lib/theme/index.ts",
   },
   format: ["esm", "cjs"],

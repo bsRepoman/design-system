@@ -1,6 +1,6 @@
 // Writes an app's icon files from its mark (UX Designer Decisions (146)), so no app hand-syncs
 // a favicon with its sidebar mark again:
-//   favicon.svg           16px tile: the outline mark on the solid accent tile (A2), switching
+//   favicon.svg           16px: the filled mark alone, its details cut through (BS 2026-12-09), switching
 //                          between the light and dark accent with the OS's colour scheme.
 //   apple-touch-icon.png  180px tile for a phone's home screen: the filled mark in the tinted
 //                          hollow tile (D2), in one theme (a PNG can't switch).
@@ -75,7 +75,7 @@ const light = colors("light"), dark = colors("dark")
 const dir = resolve(out)
 mkdirSync(dir, { recursive: true })
 
-writeFileSync(join(dir, "favicon.svg"), appMarkSvg(mark, { size: 16, light, dark }) + "\n")
+writeFileSync(join(dir, "favicon.svg"), appMarkSvg(mark, { size: 16, style: "bare", light, dark }) + "\n")
 const touch = appMarkSvg(mark, { size: 180, light: touchTheme === "dark" ? dark : light })
 await sharp(Buffer.from(touch)).png().toFile(join(dir, "apple-touch-icon.png"))
 

@@ -6,7 +6,8 @@
  * Two variants per mark:
  * - "filled": a solid shape with its details cut out in the tile colour. Used at 28px and up,
  *   in a tinted hollow tile (D2).
- * - "outline": strokes only. Used at 16px, on a solid accent tile (A2).
+ * - "outline": strokes only, on a solid accent tile (A2) at 16px in the app.
+ * The tab favicon is neither tile: the filled mark alone, its details cut through ("bare").
  *
  * Knockouts (details cut out of a filled shape, the stud's face) carry class "k" (stroke) or
  * "kf" (fill); the caller colours them with the tile's own background.
@@ -92,7 +93,8 @@ export function appMarkMarkup(name: AppMarkName, variant: AppMarkVariant, opts: 
 
 /* ---- the tile ---------------------------------------------------------------------------- */
 
-export type AppMarkTileStyle = "tinted" | "solid"
+/** "bare": no tile, the filled mark alone with its details cut through (the tab favicon, UX (146), BS 2026-12-09). */
+export type AppMarkTileStyle = "tinted" | "solid" | "bare"
 
 /** The tile a size uses: A2 (solid, outline) at 16px and under, D2 (tinted, filled) above. */
 export const tileStyleFor = (size: number): AppMarkTileStyle => (size <= 16 ? "solid" : "tinted")
@@ -103,6 +105,10 @@ export const tileStyleFor = (size: number): AppMarkTileStyle => (size <= 16 ? "s
  * icon isn't spindly; at 16px the line thins a little.
  */
 export function appMarkTile(size: number, style: AppMarkTileStyle = tileStyleFor(size)) {
+  if (style === "bare") {
+    // Edge to edge; the cut-outs are 1.3px at 16px so the $ survives, growing with the icon.
+    return { style, radius: 0, border: 0, scale: 1, variant: "filled" as AppMarkVariant, strokePx: Math.max(1.3, size * 0.08) }
+  }
   const base = style === "solid" ? 2 : 1.5
   const strokePx = size <= 16 ? Math.max(1.25, base * 0.8) : Math.max(base, (base * size / 36) * 0.6)
   return {
@@ -148,23 +154,31 @@ export function appMarkSvg(name: AppMarkName, opts: {
   const id = opts.id ?? `m-${name}`
   const rule = (c: AppMarkColors) => t.style === "solid"
     ? `.tile{fill:${c.accent}}.mark{color:${c.onAccent}}.k{stroke:${c.accent}}.kf{fill:${c.accent}}`
+    : t.style === "bare" ? `.mark{color:${c.accent}}`
     : `.tile{fill:${c.tint};stroke:${c.accent}}.mark{color:${c.accent}}.k{stroke:${c.tint}}.kf{fill:${c.tint}}`
   const css = rule(opts.light) + (opts.dark ? `@media (prefers-color-scheme:dark){${rule(opts.dark)}}` : "")
+  const pos = `x="${((size - w) / 2).toFixed(2)}" y="${((size - h) / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" viewBox="${box.viewBox}" overflow="visible"`
+  const markup = (clip: string) => appMarkMarkup(name, t.variant, { clipId: clip, strokeWidth: +sw.toFixed(3), small: size <= 16 })
+  if (t.style === "bare") {
+    // The details are cut with a mask, so whatever the icon sits on (the tab bar) shows through.
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
+      `<style>${css}.cut{color:#fff}.cut .k{stroke:#000}.cut .kf{fill:#000}</style>` +
+      `<mask id="${id}-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="${size}" height="${size}">` +
+      `<rect width="${size}" height="${size}" fill="#fff"/><svg class="cut" ${pos}>${markup(`${id}-clip-m`)}</svg></mask>` +
+      `<g mask="url(#${id}-cut)"><svg class="mark" ${pos}>${markup(`${id}-clip`)}</svg></g></svg>`
+  }
   const inset = t.border / 2
   const rect = `<rect class="tile" x="${inset}" y="${inset}" width="${size - t.border}" height="${size - t.border}" ` +
     `rx="${Math.max(0, t.radius - inset)}"${t.border ? ` stroke-width="${t.border}"` : ""}/>`
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
-    `<style>${css}</style>${rect}` +
-    `<svg class="mark" x="${((size - w) / 2).toFixed(2)}" y="${((size - h) / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" viewBox="${box.viewBox}" overflow="visible">` +
-    appMarkMarkup(name, t.variant, { clipId: `${id}-clip`, strokeWidth: +sw.toFixed(3), small: size <= 16 }) +
-    `</svg></svg>`
+    `<style>${css}</style>${rect}<svg class="mark" ${pos}>${markup(`${id}-clip`)}</svg></svg>`
 }
 
 /* ---- the live favicon -------------------------------------------------------------------- */
 
 /**
  * Keeps the tab's favicon in step with the page's live accent and theme (BS, UX Designer
- * Decisions (146): "follow"). Draws the 16px tile (outline mark on the solid accent tile) from
+ * Decisions (146): "follow"). Draws the 16px favicon (the filled mark alone, its details cut through, BS 2026-12-09) from
  * the page's --primary and --primary-foreground, points the tab's icon at it, and redraws
  * whenever the theme changes (the `dark` class, `data-color`, or the inline colour scheme on
  * <html>). The app's static favicon.svg stays as first paint and the no-script fallback.
@@ -179,7 +193,7 @@ export function syncFavicon(name: AppMarkName): () => void {
     const accent = css.getPropertyValue("--primary").trim()
     const onAccent = css.getPropertyValue("--primary-foreground").trim()
     if (!accent || !onAccent) return
-    const svg = appMarkSvg(name, { size: 16, light: { accent, onAccent, tint: accent }, id: `fav-${name}` })
+    const svg = appMarkSvg(name, { size: 16, style: "bare", light: { accent, onAccent, tint: accent }, id: `fav-${name}` })
     if (svg === last) return
     last = svg
     // Every icon link, so the browser can't fall back to a stale one it prefers.

@@ -56,12 +56,13 @@ function AppMark({ mark, size, tile, surface = "var(--background)", label, class
 }) {
   const t = appMarkTile(size, tile)
   const { w } = fitMark(mark, size * t.scale)
-  const bg = t.style === "solid" ? "var(--primary)" : `color-mix(in oklab, var(--primary) 14%, ${surface})`
+  // "bare" (the favicon's style) has no tile: its cut-outs take the surface colour here.
+  const bg = t.style === "solid" ? "var(--primary)" : t.style === "bare" ? surface : `color-mix(in oklab, var(--primary) 14%, ${surface})`
   return (
     <span role={label ? "img" : undefined} aria-label={label} data-slot="app-mark"
           className={cn("inline-flex shrink-0 items-center justify-center", className)}
           style={{
-            width: size, height: size, borderRadius: t.radius, background: bg,
+            width: size, height: size, borderRadius: t.radius, background: t.style === "bare" ? undefined : bg,
             color: t.style === "solid" ? "var(--primary-foreground)" : "var(--primary)",
             boxShadow: t.border ? `inset 0 0 0 ${t.border}px var(--primary)` : undefined,
             ["--brand-tile-bg" as string]: bg,

@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import {
-  appMarkBox, appMarkMarkup, appMarkTile, fitMark,
+  appMarkBox, appMarkMarkup, appMarkTile, fitMark, syncFavicon,
   type AppMarkName, type AppMarkTileStyle, type AppMarkVariant,
 } from "@/lib/app-marks"
 
@@ -71,5 +71,13 @@ function AppMark({ mark, size, tile, surface = "var(--background)", label, class
   )
 }
 
-export { AppMark, AppMarkGlyph }
+/**
+ * Keeps the tab's favicon in the app's live accent and theme (UX Designer Decisions (146)).
+ * Call once, in the app's root component.
+ */
+function useAppMarkFavicon(mark: AppMarkName) {
+  React.useEffect(() => syncFavicon(mark), [mark])
+}
+
+export { AppMark, AppMarkGlyph, useAppMarkFavicon }
 export type { AppMarkName }

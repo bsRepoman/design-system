@@ -159,3 +159,45 @@ export function appMarkSvg(name: AppMarkName, opts: {
     appMarkMarkup(name, t.variant, { clipId: `${id}-clip`, strokeWidth: +sw.toFixed(3), small: size <= 16 }) +
     `</svg></svg>`
 }
+
+/* ---- the live favicon -------------------------------------------------------------------- */
+
+/**
+ * Keeps the tab's favicon in step with the page's live accent and theme (BS, UX Designer
+ * Decisions (146): "follow"). Draws the 16px tile (outline mark on the solid accent tile) from
+ * the page's --primary and --primary-foreground, points the tab's icon at it, and redraws
+ * whenever the theme changes (the `dark` class, `data-color`, or the inline colour scheme on
+ * <html>). The app's static favicon.svg stays as first paint and the no-script fallback.
+ * Returns a function that stops watching. No-op outside a browser.
+ */
+export function syncFavicon(name: AppMarkName): () => void {
+  if (typeof document === "undefined") return () => {}
+  const root = document.documentElement
+  let last = ""
+  const draw = () => {
+    const css = getComputedStyle(root)
+    const accent = css.getPropertyValue("--primary").trim()
+    const onAccent = css.getPropertyValue("--primary-foreground").trim()
+    if (!accent || !onAccent) return
+    const svg = appMarkSvg(name, { size: 16, light: { accent, onAccent, tint: accent }, id: `fav-${name}` })
+    if (svg === last) return
+    last = svg
+    // Every icon link, so the browser can't fall back to a stale one it prefers.
+    const links = [...document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')]
+    if (!links.length) {
+      const link = document.createElement("link")
+      link.rel = "icon"
+      document.head.appendChild(link)
+      links.push(link)
+    }
+    const href = `data:image/svg+xml,${encodeURIComponent(svg)}`
+    for (const link of links) {
+      link.type = "image/svg+xml"
+      link.href = href
+    }
+  }
+  draw()
+  const observer = new MutationObserver(draw)
+  observer.observe(root, { attributes: true, attributeFilter: ["class", "data-color", "style"] })
+  return () => observer.disconnect()
+}

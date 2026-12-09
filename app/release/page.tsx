@@ -1,6 +1,6 @@
 "use client"
 
-import { AppMarkGlyph } from "@/components/ui/app-mark"
+import { AppMarkGlyph, useAppMarkFavicon } from "@/components/ui/app-mark"
 import * as React from "react"
 import {
   CameraIcon, ChartColumnIcon, ChevronDownIcon, ListIcon, PencilIcon, RepeatIcon, Trash2Icon,
@@ -223,6 +223,7 @@ function AddDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
 }
 
 export default function ReleaseShowcase() {
+  useAppMarkFavicon("expenses")
   const [active, setActive] = React.useState("expenses")
   const [adding, setAdding] = React.useState(false)
   const [long, setLong] = React.useState(false)

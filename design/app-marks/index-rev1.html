@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App marks: a visual language (directions A, B, C, rev 1)</title>
+<style>
+/* Tokens copied from @bsrepoman/ui v0.11.0 app/globals.css (2026-12-08): the dark and light bases
+   and the magenta, green, blue and violet accents (--primary, --primary-foreground). Tile sizes
+   and radii copied from components/ui/shell.tsx: desktop sidebar size-7 rounded-md (28px, 8px),
+   phone nav size-9 rounded-lg (36px, 10px). Everything tagged "mocked" is new. */
+.dark{--bg:oklch(.145 0 0);--fg:oklch(.985 0 0);--card:oklch(.205 0 0);--mfg:oklch(.708 0 0);--border:oklch(1 0 0/.1);--input:oklch(1 0 0/.15);--field:oklab(1 0 0/.045);--info:oklch(.72 .16 258);--side:oklch(.205 0 0);--tabbar:oklch(.24 0 0);--tab:oklch(.30 0 0)}
+.light{--bg:oklch(.975 0 0);--fg:oklch(.145 0 0);--card:oklch(1 0 0);--mfg:oklch(.556 0 0);--border:oklch(.89 0 0);--input:oklch(.89 0 0);--field:oklch(1 0 0);--info:oklch(.50 .16 258);--side:oklch(.985 0 0);--tabbar:oklch(.91 0 0);--tab:oklch(1 0 0)}
+.dark [data-color=magenta]{--primary:oklch(.72 .16 340);--pfg:oklch(.18 .03 340)}
+.light [data-color=magenta]{--primary:oklch(.55 .19 340);--pfg:oklch(.985 0 0)}
+.dark [data-color=green]{--primary:oklch(.72 .15 150);--pfg:oklch(.18 .03 150)}
+.light [data-color=green]{--primary:oklch(.54 .148 150);--pfg:oklch(.985 0 0)}
+.dark [data-color=blue]{--primary:oklch(.72 .16 258);--pfg:oklch(.18 .03 258)}
+.light [data-color=blue]{--primary:oklch(.55 .19 258);--pfg:oklch(.985 0 0)}
+.dark [data-color=violet]{--primary:oklch(.72 .17 300);--pfg:oklch(.18 .03 300)}
+.light [data-color=violet]{--primary:oklch(.55 .2 300);--pfg:oklch(.985 0 0)}
+*{box-sizing:border-box}
+html{background:oklch(.145 0 0)}
+body{margin:0;font:15px/1.4 "Geist Variable","Geist",ui-sans-serif,system-ui,sans-serif;color:oklch(.985 0 0);padding:28px 32px 80px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:22px;margin:48px 0 4px}h3{font-size:13px;font-weight:600;color:var(--mfg);margin:18px 0 8px;letter-spacing:.02em;text-transform:uppercase}
+p.s{color:oklch(.708 0 0);margin:0 0 10px;max-width:1080px}p.s b{color:oklch(.985 0 0)}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0 0}
+.b{color:oklch(.985 0 0);height:34px;border-radius:10px;padding:0 14px;font-weight:500;font-size:14px;font-family:inherit;background:oklab(1 0 0/.045);box-shadow:inset 0 0 0 1px oklch(1 0 0/.15);border:0;cursor:pointer}
+.b.on{background:oklch(.985 0 0);color:oklch(.145 0 0)}
+.tag{font-size:11px;font-weight:600;color:oklch(.72 .16 258);margin-left:8px;letter-spacing:.02em}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(720px,1fr));gap:16px;margin-top:12px}
+.panel{background:var(--bg);color:var(--fg);border-radius:16px;box-shadow:0 0 0 1px var(--border);padding:16px 20px 22px}
+.panel>.lbl{font-size:12px;color:var(--mfg);font-weight:600}
+.mocked .mk{outline:2px dashed var(--info);outline-offset:2px}
+
+/* the tile: accent fill, mark in --primary-foreground */
+.tile{background:var(--primary);color:var(--pfg);display:grid;place-items:center;flex:none}
+.tile svg{display:block;overflow:visible}
+
+/* size ladder */
+.ladder{display:grid;grid-template-columns:110px repeat(5,auto);justify-content:start;column-gap:28px!important;align-items:end;gap:10px 14px}
+.ladder .nm{font-size:14px;font-weight:600;align-self:center}
+.ladder .cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ladder .cap{font:11px ui-monospace,Menlo,monospace;color:var(--mfg)}
+
+/* desktop sidebar header, as Shell draws it */
+.sides{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.side{background:var(--side);border-radius:12px;box-shadow:0 0 0 1px var(--border);padding:8px}
+.brand{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px}
+.brand .n{font-weight:600;font-size:14px;line-height:1.2}.brand .sub{font-size:12px;color:var(--mfg)}
+.navrow{height:32px;border-radius:8px;margin-top:4px;background:color-mix(in oklab,var(--fg) 5%,transparent)}
+
+/* browser tabs */
+.tabs{display:flex;gap:2px;background:var(--tabbar);border-radius:12px;padding:6px 6px 0;overflow:hidden}
+.btab{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:9px 9px 0 0;font-size:12.5px;min-width:0;flex:1;color:var(--mfg)}
+.btab.on{background:var(--tab);color:var(--fg)}
+.btab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* phone home screen */
+.home{border-radius:22px;padding:22px 18px 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;width:330px}
+.dark .home{background:linear-gradient(160deg,oklch(.32 .06 250),oklch(.2 .04 300))}
+.light .home{background:linear-gradient(160deg,oklch(.86 .06 230),oklch(.78 .08 300))}
+.app{display:flex;flex-direction:column;align-items:center;gap:5px}
+.app .l{font-size:11px;color:#fff;text-shadow:0 1px 2px #0006;white-space:nowrap}
+.app .tile{box-shadow:0 1px 3px #0003}
+.row2{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+
+.why{max-width:1080px;font-size:14px;color:oklch(.708 0 0);margin:6px 0 0}.why b{color:oklch(.985 0 0);font-weight:600}
+.why li{margin:2px 0}
+table.m{border-collapse:collapse;font-size:13px;margin-top:8px}table.m td,table.m th{padding:4px 12px 4px 0;text-align:left;border-bottom:1px solid oklch(1 0 0/.1)}
+table.m th{color:oklch(.708 0 0);font-weight:600}
+</style></head>
+<body class="mocked">
+<h1>App marks: a visual language <span class="tag">rev 1, 2026-12-08</span></h1>
+<p class="s">Three directions for one system of app logos, each drawn for the four apps (Expenses, PBJ Chalet, LegoDB, Jarvis) at every size a mark is used: 16px browser tab, 28px desktop sidebar tile, 36px phone nav tile, 60px phone home screen, 120px. Each direction shows dark and light side by side. Built on the v0.11.0 tokens and Shell's own tile sizes and radii. A real mark is today's shipped artwork; <b>everything with a dashed outline is mocked</b>.</p>
+<p class="s"><b>Accents:</b> Expenses magenta and PBJ Chalet green are their real accents. LegoDB blue and Jarvis violet are <b>mocked assignments</b>: LegoDB's tile today is neutral in light and a fixed blue in dark, and the Jarvis dashboard has no accent.</p>
+<div class="top">
+  <button class="b on" id="tg" onclick="document.body.classList.toggle('mocked');this.classList.toggle('on')">Mocked outlines: on</button>
+</div>
+
+<div id="out"></div>
+
+<h2>How the three compare</h2>
+<table class="m">
+<tr><th></th><th>A: outline on a tile</th><th>B: filled silhouette</th><th>C: monogram plus detail</th></tr>
+<tr><td>Reads at 16px</td><td>Needs a simpler 16px cut</td><td>Best: the shape survives</td><td>Good: a letter survives</td></tr>
+<tr><td>Fits the icon standard</td><td>Yes, outline like every glyph (UX 26, 28)</td><td>No: breaks "never filled" (a brand-mark exception)</td><td>Partly: strokes, but heavier</td></tr>
+<tr><td>Tells you what the app is</td><td>Yes, the object</td><td>Yes, the object</td><td>Weaker: the letter does most of the work</td></tr>
+<tr><td>Keeps today's marks</td><td>Chalet and LegoDB as they are</td><td>Both redrawn</td><td>Both replaced</td></tr>
+<tr><td>Scales to new apps</td><td>Needs a drawn object per app</td><td>Needs a drawn object per app</td><td>Easiest: a letter and one detail</td></tr>
+</table>
+<div class="why"><b>Jarvis's pick: A.</b> It keeps the two marks that already work and matches the outline language of every other icon in the system. Its one weakness, detail at 16px, is handled by a simpler 16px cut, and the ladder shows that cut working.</div>
+
+<script>
+/* Marks. Each: viewBox, width as a fraction of the tile, full art, and a "small" art used when the
+   mark renders under 14px. Strings are SVG inner markup; K = knockout colour (the tile's accent). */
+const K = 'var(--primary)';
+const CHALET = ["M2.1 9.9L3.9 8.7H11.65","M10.7 9.76L13.85 5.5L17.06 9.57","M15.8 8.7H19.9V6.3H21.2V11.3","M6.35 12.4L13.93 8.55L22 12.2","M3.06 10V17.2","M7.65 12.9V17.2","M21.4 12.5V17.2","M3 17.2H21.4","M2 13.65L3.06 13H4.9"];
+const p = (d, extra='') => `<path d="${d}"${extra}/>`;
+const tear = "M6 3H18V20L16.5 18.5L15 20L13.5 18.5L12 20L10.5 18.5L9 20L7.5 18.5L6 20Z";
+const brick = "M12 2l9 5v10l-9 5-9-5V7z";
+const studs = `<ellipse cx="12" cy="9.5" rx="2.1" ry="1.3"/><ellipse cx="16.5" cy="7" rx="2.1" ry="1.3"/><ellipse cx="7.5" cy="7" rx="2.1" ry="1.3"/><ellipse cx="12" cy="4.5" rx="2.1" ry="1.3"/>`;
+
+const APPS = [
+  {key:'exp', name:'Expenses', sub:'Overview', color:'magenta', short:'Expenses'},
+  {key:'cha', name:'PBJ Chalet', sub:'Dashboard', color:'green', short:'Chalet'},
+  {key:'lego', name:'LegoDB', sub:'Collection', color:'blue', short:'LegoDB'},
+  {key:'jar', name:'Jarvis', sub:'Dashboard', color:'violet', short:'Jarvis'},
+];
+
+const DIRS = {
+ A: {title:'A: outline mark on an accent tile', px:1.5, minPx:1.5, grow:0.04, mode:'stroke',
+   blurb:'Extends the Chalet mark (UX 28) to every app: one real object from the app\'s world, drawn as an outline with one signature detail, 1.5px stroke at tile sizes, no fills. Under 14px a simpler cut drops the small details. Above 36px the stroke grows with the mark so a 120px icon doesn\'t look spindly.',
+   marks:{
+    exp:{vb:'0 0 24 24',w:.78,real:false,full:p(tear)+p("M9 8H15")+p("M9 11.5H15")+p("M9 15H12.5"),small:p(tear)+p("M9 9.5H15")},
+    cha:{vb:'1.7 5.2 20.6 12.2',w:.80,real:true,full:CHALET.map(d=>p(d)).join(''),small:["M2.1 9.9L3.9 8.7H11.65","M10.7 9.76L13.85 5.5L17.06 9.57","M6.35 12.4L13.93 8.55L22 12.2","M3.06 10V17.2","M21.4 12.5V17.2","M3 17.2H21.4"].map(d=>p(d)).join('')},
+    lego:{vb:'0 0 24 24',w:.80,real:true,full:p(brick)+p("M3 7l9 5 9-5")+p("M12 12v10")+studs,small:p(brick)+p("M3 7l9 5 9-5")+p("M12 12v10")},
+    jar:{vb:'0 0 24 24',w:.78,real:false,full:'<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.1"/>'+p("M12 7v3.9M16.33 14.5l-3.37-1.95M7.67 14.5l3.37-1.95")+p("M3.5 8H2.5M3.5 16H2.5"),small:'<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><circle cx="12" cy="12" r="5"/>'},
+   }},
+ B: {title:'B: filled silhouette on an accent tile', px:1.5, minPx:1.2, grow:0.04, mode:'fill',
+   blurb:'The same objects as solid shapes, with details cut out in the tile colour. The bigger mass reads best at 16px and looks most like a "real" app icon on a home screen, but it breaks the system\'s outline-only rule, so marks would become a named exception.',
+   marks:{
+    exp:{vb:'0 0 24 24',w:.78,full:p(tear,' class="f"')+`<g class="k">${p("M9 8H15")+p("M9 11.5H15")+p("M9 15H12.5")}</g>`,small:p(tear,' class="f"')+`<g class="k">${p("M9 9.5H15")}</g>`},
+    cha:{vb:'1.7 5.2 20.6 12.2',w:.80,full:p("M3.06 17.2V10L2.1 9.9L3.9 8.7H10.75L13.85 5.5L16.7 9.1H19.9V6.3H21.2V12.5L22 12.2V17.2Z",' class="f"')+`<g class="k">${p("M6.35 12.4L13.93 8.55L21.4 11.9")+p("M7.65 13.4V17.2")}</g>`,small:p("M3.06 17.2V10L2.1 9.9L3.9 8.7H10.75L13.85 5.5L16.7 9.1H19.9V6.3H21.2V12.5L22 12.2V17.2Z",' class="f"')+`<g class="k">${p("M6.35 12.4L13.93 8.55L21.4 11.9")}</g>`},
+    lego:{vb:'0 0 24 24',w:.80,full:p(brick,' class="f"')+`<g class="k">${p("M3 7l9 5 9-5")+p("M12 12v10")+studs}</g>`,small:p(brick,' class="f"')+`<g class="k">${p("M3 7l9 5 9-5")+p("M12 12v10")}</g>`},
+    jar:{vb:'0 0 24 24',w:.78,full:'<rect class="f" x="3.5" y="3.5" width="17" height="17" rx="2.5"/>'+`<g class="k"><circle cx="12" cy="12" r="5"/>${p("M12 7v3.9M16.33 14.5l-3.37-1.95M7.67 14.5l3.37-1.95")}<circle cx="12" cy="12" r="1.1"/></g>`,small:'<rect class="f" x="3.5" y="3.5" width="17" height="17" rx="2.5"/><g class="k"><circle cx="12" cy="12" r="5"/></g>'},
+   }},
+ C: {title:'C: monogram plus one detail', px:2, minPx:1.75, grow:0.07, mode:'stroke',
+   blurb:'The app\'s initial, drawn in strokes, with one detail that names the world it lives in: the E\'s bottom bar is a receipt tear, the C wears the chalet\'s gable, the L carries brick studs, the J hangs from a node. Easiest to extend to new apps (a letter and one detail), but the letter does most of the work, and two apps that share an initial collide.',
+   marks:{
+    exp:{vb:'0 0 24 24',w:.72,full:p("M7 4V20")+p("M7 4H17")+p("M7 12H14.5")+p("M7 20L9 18.5L11 20L13 18.5L15 20L17 18.5"),small:p("M7 4V20")+p("M7 4H17")+p("M7 12H14.5")+p("M7 20L10 18L13 20L16 18")},
+    cha:{vb:'0 0 24 24',w:.76,full:p("M4 10.5L12 3.5L20 10.5")+p("M16.6 6.9V4.5H18.3V8.4")+p("M16.8 14.2A5 5 0 1 0 16.8 18.8"),small:p("M4 10.5L12 3.5L20 10.5")+p("M16.8 14.2A5 5 0 1 0 16.8 18.8")},
+    lego:{vb:'0 0 24 24',w:.74,full:p("M6 3.5V15")+'<rect x="6" y="15" width="13" height="5.5" rx="1"/>'+p("M9.5 15V13.2H12V15")+p("M13.5 15V13.2H16V15"),small:p("M6 3.5V15")+'<rect x="6" y="15" width="13" height="5.5" rx="1"/>'},
+    jar:{vb:'0 0 24 24',w:.72,full:'<circle class="dot" cx="15" cy="4.2" r="1.9"/>'+p("M15 8V15A4 4 0 0 1 7 15"),small:'<circle class="dot" cx="15" cy="4.2" r="1.9"/>'+p("M15 8V15A4 4 0 0 1 7 15")},
+   }},
+};
+
+/* Render one mark inside a tile. tile: px size; rad: corner radius px. */
+function tile(dir, app, size, rad){
+  const D = DIRS[dir], m = D.marks[app.key];
+  const [, , vbw, vbh] = m.vb.split(' ').map(Number);
+  const w = size * m.w * (vbw/vbh > 1.4 ? 1 : 0.94);
+  const h = w * vbh / vbw;
+  const small = w < 14;
+  // stroke in pixels: fixed at tile sizes, grows with big icons, never under minPx
+  const px = Math.max(small ? D.minPx : D.px, w * D.grow);
+  const sw = px * vbw / w;
+  const art = small ? m.small : m.full;
+  const real = dir === 'A' && m.real;
+  const style = `fill:none;stroke:currentColor;stroke-width:${sw.toFixed(3)};stroke-linecap:round;stroke-linejoin:round`;
+  const id = uid++;
+  return `<div class="tile ${real ? '' : 'mk'}" style="width:${size}px;height:${size}px;border-radius:${rad}px" data-color="${app.color}">`
+    + `<svg class="t${id}" viewBox="${m.vb}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="${style}">`
+    + `<style>.t${id} .f{fill:currentColor;stroke:currentColor}.t${id} .k{stroke:${K};fill:none}.t${id} .dot{fill:currentColor;stroke:none}</style>${art}</svg></div>`;
+}
+let uid = 0;
+
+const SIZES = [
+  {s:16, r:4, cap:'16 · tab'},
+  {s:28, r:8, cap:'28 · sidebar'},
+  {s:36, r:10, cap:'36 · phone nav'},
+  {s:60, r:13.5, cap:'60 · home screen'},
+  {s:120, r:27, cap:'120'},
+];
+
+function panel(dir, theme){
+  let h = `<div class="panel ${theme}"><div class="lbl">${theme === 'dark' ? 'Dark' : 'Light'}</div>`;
+  h += `<h3>Size ladder</h3><div class="ladder"><div></div>${SIZES.map(z=>`<div class="cap" style="text-align:center">${z.cap}</div>`).join('')}`;
+  for (const a of APPS){
+    h += `<div class="nm" data-color="${a.color}">${a.name}</div>`;
+    h += SIZES.map(z=>`<div class="cell">${tile(dir, a, z.s, z.r)}</div>`).join('');
+  }
+  h += `</div>`;
+  h += `<h3>Desktop sidebar header (Shell, 28px tile)</h3><div class="sides">`;
+  for (const a of APPS) h += `<div class="side"><div class="brand">${tile(dir,a,28,8)}<div><div class="n">${a.name}</div><div class="sub">${a.sub}</div></div></div><div class="navrow"></div><div class="navrow" style="opacity:.5"></div></div>`;
+  h += `</div>`;
+  h += `<h3>Browser tabs (16px favicon)</h3><div class="tabs">`;
+  APPS.forEach((a,i)=>{ h += `<div class="btab ${i===0?'on':''}">${tile(dir,a,16,4)}<span>${a.name} · ${a.sub}</span></div>` });
+  h += `</div>`;
+  h += `<h3>Phone home screen (60px) and phone nav (36px)</h3><div class="row2"><div class="home">`;
+  for (const a of APPS) h += `<div class="app">${tile(dir,a,60,13.5)}<div class="l">${a.short}</div></div>`;
+  h += `</div><div style="display:flex;flex-direction:column;gap:10px">`;
+  for (const a of APPS) h += `<div style="display:flex;gap:10px;align-items:center">${tile(dir,a,36,10)}<span style="font-size:24px;font-weight:600;letter-spacing:-.02em">${a.name}</span></div>`;
+  h += `</div></div></div>`;
+  return h;
+}
+
+let out = '';
+for (const [k, D] of Object.entries(DIRS)){
+  out += `<h2>${D.title}${k==='A' ? '<span class="tag">Jarvis\'s pick</span>' : ''}</h2><p class="s">${D.blurb}</p>`;
+  out += `<div class="cols">${panel(k,'dark')}${panel(k,'light')}</div>`;
+}
+document.getElementById('out').innerHTML = out;
+document.getElementById('tg').onclick = function(){ const on = document.body.classList.toggle('mocked'); this.classList.toggle('on', on); this.textContent = 'Mocked outlines: ' + (on ? 'on' : 'off'); };
+</script>
+</body></html>

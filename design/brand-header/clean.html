@@ -132,6 +132,19 @@ svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-
 .zooms canvas{display:block;width:96px;height:96px;image-rendering:pixelated;border-radius:6px;margin-bottom:4px}
 .favlab{font-size:13px;font-weight:600;margin:14px 0 6px}
 
+/* ---- home-screen icon (mock) ---- */
+.homes{display:flex;gap:22px;flex-wrap:wrap}
+.wall{border-radius:22px;padding:22px 18px 16px;width:330px}
+.wall.d{background:radial-gradient(120% 90% at 20% 10%,#3a4a63,#141820 70%)}
+.wall.l{background:radial-gradient(120% 90% at 20% 10%,#dfe8f3,#9fb1c7 80%)}
+.wall h4{margin:0 0 14px;font-size:13px;font-weight:600;color:#fff}.wall.l h4{color:#111}
+.igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 0;justify-items:center}
+.ic{display:flex;flex-direction:column;align-items:center;gap:6px;font:12px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #0006}
+.wall.l .ic{color:#111;text-shadow:none}
+.ic .lt{box-shadow:0 2px 6px #0004}
+/* desktop sidebar tint (mock) */
+.light.side-on .side{--mfg:oklch(.48 0 0)}
+.side-on .side .si.on{font-weight:600}
 </style></head>
 <body>
 <h1>Phone header: subtle tint, D2 logo</h1>
@@ -141,6 +154,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-
   <div class="grp" data-g="mode"><span>Theme</span><button class="b on" data-v="dark">Dark</button><button class="b" data-v="light">Light</button></div>
   <div class="grp" data-g="app"><span>Logo</span></div>
   <div class="grp" data-g="acc"><span>Accent</span></div>
+  <div class="grp" data-g="side"><span>Desktop sidebar</span><button class="b on" data-v="none">None</button><button class="b" data-v="subtle">Subtle</button><button class="b" data-v="medium">Medium</button></div>
 </div>
 
 <h2>Phone</h2>
@@ -151,7 +165,12 @@ svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-
 <div class="favs" id="favs"></div>
 
 <h2>Desktop</h2>
+<p class="s">Mocked: the <b>Desktop sidebar</b> toggle tints the whole sidebar in the accent's hue, keeping today's lightness (dark .205, light .985 → .968 / .95); the selected row steps up with it. Light mode's grey text darkens on the tint as the phone header's does.</p>
 <div id="desks"></div>
+
+<h2>Home-screen icon</h2>
+<p class="s">Mocked: the 180px apple-touch-icon, shown at an iPhone's 60pt. <b>Today</b>: the light D2 tile. <b>Dark</b>: 14% accent over the dark page, the dark accent (what <code>--touch-theme dark</code> already builds). <b>Black</b>: true black, ring kept. <b>Black, no ring</b>: true black, the mark alone. All three apps, on a dark and a light wallpaper; not toggled by Theme.</p>
+<div id="homes"></div>
 
 <script>
 const I = {
@@ -214,7 +233,7 @@ const DIRS = {
 };
 let uid = 0;
 /* surf: the CSS variable the tile sits on, so a hollow tile is opaque in that colour. */
-function logo(key, size, rad, surf){
+function logo(key, size, rad, surf, o={}){
   if (st.logo === 'today') return `<span class="tile" style="width:${size}px;height:${size}px;border-radius:${rad}px">${key==='cha'?I.chalet:key==='exp'?I.receipt:key==='lego'?I.grid:I.gear}</span>`;
   const D = DIRS[st.logo], m = D.set[key];
   const [, , vbw, vbh] = m.vb.split(' ').map(Number);
@@ -226,7 +245,7 @@ function logo(key, size, rad, surf){
   const bw = size <= 16 ? 1.25 : size <= 36 ? 1.5 : size * .035;
   let bg, fg, tb, bd = '';
   if (D.tile === 'solid'){ bg = 'var(--primary)'; fg = 'var(--pfg)'; tb = 'var(--primary)'; }
-  else { tb = `color-mix(in oklab,var(--primary) 14%,var(${surf}))`; bg = tb; fg = 'var(--primary)'; bd = `box-shadow:inset 0 0 0 ${bw}px var(--primary);`; }
+  else { tb = o.bg || `color-mix(in oklab,var(--primary) 14%,var(${surf}))`; bg = tb; fg = 'var(--primary)'; bd = o.ring === false ? '' : `box-shadow:inset 0 0 0 ${bw}px var(--primary);`; }
   const id = uid++;
   return `<div class="lt" style="width:${size}px;height:${size}px;border-radius:${rad}px;background:${bg};color:${fg};--tilebg:${tb};${bd}">`
     + `<svg class="t${id}" viewBox="${m.vb}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="fill:none;stroke:currentColor;stroke-width:${sw.toFixed(3)};stroke-linecap:round;stroke-linejoin:round">`
@@ -251,7 +270,12 @@ const APPS = {
   exp:{name:'Expenses', acc:'magenta'}, cha:{name:'PBJ Chalet', acc:'green'},
   lego:{name:'LegoDB', acc:'blue'},
 };
-const st = {mode:'dark', str:'subtle', rule:'grey', acc:'magenta', logo:'D2', btn:'menu', app:'exp'};
+const st = {mode:'dark', str:'subtle', rule:'grey', acc:'magenta', logo:'D2', btn:'menu', app:'exp', side:'none'};
+/* MOCKED sidebar tint: [sidebar L, C, selected L, C]; lightness stays at today's sidebar. */
+const SIDE = {
+  dark:{subtle:[.205,.02,.27,.035],medium:[.215,.035,.29,.05]},
+  light:{subtle:[.968,.012,.935,.03],medium:[.95,.028,.91,.045]},
+};
 const tsurf = (s) => st.str==='none' ? s : '--tint';
 
 function vars(acc){
@@ -261,7 +285,9 @@ function vars(acc){
   // Today's package values for the nav sheet and sidebar, for the "as today" parts.
   const navsheet = d ? (a.c ? `oklch(.27 .03 ${a.h})` : 'oklch(.27 0 0)') : 'oklch(1 0 0)';
   const navsel = d ? (a.c ? `oklch(.33 .04 ${a.h})` : 'oklch(.33 0 0)') : (a.c ? `oklch(.94 .045 ${a.h})` : 'oklch(.95 0 0)');
-  return `--primary:${p};--pfg:${pf};--tint:${tint};--tint2:${tint2};--navsheet:${navsheet};--navsel:${navsel};--side:${d?'oklch(.205 0 0)':'oklch(.985 0 0)'};--sidesel:${d?'oklch(.269 0 0)':'oklch(.97 0 0)'}`;
+  let side = d?'oklch(.205 0 0)':'oklch(.985 0 0)', sidesel = d?'oklch(.269 0 0)':'oklch(.97 0 0)';
+  if (st.side !== 'none'){ const [l,c,l2,c2] = SIDE[st.mode][st.side]; side = `oklch(${l} ${(c*k).toFixed(3)} ${a.h})`; sidesel = `oklch(${l2} ${(c2*k).toFixed(3)} ${a.h})`; }
+  return `--primary:${p};--pfg:${pf};--tint:${tint};--tint2:${tint2};--navsheet:${navsheet};--navsel:${navsel};--side:${side};--sidesel:${sidesel}`;
 }
 const sb = (t) => `<div class="sb ${t?'tinted':''}">9:25<span class="r">▂▄▆ ◔ ▮</span></div>`;
 /* Header button: the hamburger, or the app's logo doing the hamburger's job (a build needs aria-label="Open menu"). */
@@ -355,8 +381,18 @@ function favs(){
     const im = new Image(); im.onload = () => g.drawImage(im,0,0,n,n); im.src = c.dataset.u;
   });
 }
+function homes(){
+  const V = [['today','Today (light)'],['dark','Dark'],['black','Black'],['bare','Black, no ring']];
+  const one = (key, v) => {
+    const a = ACC[APPS[key].acc], [p] = v==='today' ? a.L : a.D;
+    const o = v==='today' ? {bg:`color-mix(in oklab,${p} 14%,oklch(1 0 0))`} : v==='dark' ? {bg:`color-mix(in oklab,${p} 14%,oklch(.145 0 0))`} : v==='black' ? {bg:'#000'} : {bg:'#000', ring:false};
+    return `<div class="ic" style="--primary:${p}">${logo(key,60,13.5,'--bg',o)}<span>${APPS[key].name}</span></div>`;
+  };
+  document.getElementById('homes').innerHTML = [['d','Dark wallpaper'],['l','Light wallpaper']].map(([w,wl]) =>
+    `<h3 style="margin-top:16px">${wl}</h3><div class="homes">` + V.map(([v,l]) => `<div class="wall ${w}"><h4>${l}</h4><div class="igrid">${Object.keys(APPS).map(k => one(k,v)).join('')}</div></div>`).join('') + '</div>').join('');
+}
 function render(){
-  document.documentElement.className = `${st.mode} rule-${st.rule}${st.str==='none'?' tint-none':''}`;
+  document.documentElement.className = `${st.mode} rule-${st.rule}${st.str==='none'?' tint-none':''}${st.side!=='none'?' side-on':''}`;
   const a = st.acc;
   document.getElementById('phones').innerHTML = [
     wrap(expPhone(), 'Overview', a), wrap(chaPhone(), 'Dashboard', a),
@@ -368,6 +404,7 @@ function render(){
   ].map(([v,l]) => wrap(desk(v), l, a)).join('<div style="height:28px"></div>');
   document.querySelectorAll('#desks .meas').forEach(m => m.classList.add('dmeas'));
   favs();
+  homes();
   measure();
 }
 
@@ -401,7 +438,7 @@ document.querySelector('[data-g=app]').innerHTML += Object.keys(APPS).map(k => `
 ag.innerHTML += Object.keys(ACC).map(k => `<button class="b ${k===st.acc?'on':''}" data-v="${k}"><i class="dot" style="background:${ACC[k].L[0]}"></i>${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
 document.querySelectorAll('.ctl .grp').forEach(g => g.addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
-  st[{mode:'mode',str:'str',rule:'rule',acc:'acc',logo:'logo',btn:'btn',app:'app'}[g.dataset.g]] = b.dataset.v;
+  st[{mode:'mode',str:'str',rule:'rule',acc:'acc',logo:'logo',btn:'btn',app:'app',side:'side'}[g.dataset.g]] = b.dataset.v;
   if (g.dataset.g === 'app'){ st.acc = APPS[st.app].acc; ag.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === st.acc)); }
   g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   render();

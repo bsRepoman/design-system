@@ -197,11 +197,12 @@
      (UX (147), superseding (92)'s dark tint and (98)'s light accent selection). */
   --nav-sheet: oklch(1 0 0);
   --nav-sheet-accent: oklch(0.95 0 0);
-  /* (147): the phone header and the phone nav's brand row take a faint tint of the accent,
-     so a phone shows which app it is. Each accent sets its hue below; neutral is grey.
-     Grey text on it steps darker in light mode: .556 is 3.7-4.3:1 on any tint, .48 is
-     4.74:1 or better. */
-  --header-tint: oklch(0.968 0 0);
+  /* (147): the phone header and the phone nav's brand row take a tint of the accent, so a
+     phone shows which app it is; (148) moved it from subtle (.968/.012) to medium. Each accent
+     sets its hue below; neutral is grey. Grey text on it steps darker in light mode (.556 is
+     3.7-4.3:1 on any tint, .48 is 4.74:1 or better), and the desktop sidebar, tinted since
+     (148), uses the same darker grey. */
+  --header-tint: oklch(0.95 0 0);
   --header-muted-foreground: oklch(0.48 0 0);
 }
 
@@ -276,7 +277,7 @@
      under every accent since (147). */
   --nav-sheet: oklch(0.27 0 0);
   --nav-sheet-accent: oklch(0.33 0 0);
-  --header-tint: oklch(0.185 0 0);
+  --header-tint: oklch(0.205 0 0);
   --header-muted-foreground: oklch(0.708 0 0);
 }
 
@@ -328,7 +329,8 @@ html[data-preset="rhea"] {
   gray in every option — that's deliberate, not a limitation: it's the same
   pattern shadcn's own theme picker and most production dashboards use,
   since fully-tinted backgrounds usually hurt legibility. The one exception
-  is the phone header's faint tint (--header-tint, UX (147)). Toggle with
+  is the phone header's tint and the desktop sidebar's (--header-tint and
+  --sidebar / --sidebar-accent per accent, UX (147), (148)). Toggle with
   [data-color] on <html>; see components/theme-lab.tsx.
 */
 /* Blue sets no --link triple deliberately: the :root/.dark fallback is already
@@ -345,7 +347,10 @@ html[data-color="blue"] {
   --chart-5: oklch(0.35 0.14 258);
   --sidebar-primary: oklch(0.55 0.19 258);
   --sidebar-ring: oklch(0.7 0.13 258);
-  --header-tint: oklch(0.968 0.012 258);
+  --header-tint: oklch(0.95 0.028 258);
+  /* (148): the desktop sidebar takes a subtle tint of the accent at its own lightness. */
+  --sidebar: oklch(0.968 0.012 258);
+  --sidebar-accent: oklch(0.935 0.03 258);
 }
 html.dark[data-color="blue"] {
   --primary: oklch(0.72 0.16 258);
@@ -354,7 +359,9 @@ html.dark[data-color="blue"] {
   --ring: oklch(0.6 0.15 258);
   --sidebar-primary: oklch(0.72 0.16 258);
   --sidebar-ring: oklch(0.6 0.15 258);
-  --header-tint: oklch(0.185 0.022 258);
+  --header-tint: oklch(0.205 0.035 258);
+  --sidebar: oklch(0.205 0.02 258);
+  --sidebar-accent: oklch(0.27 0.035 258);
 }
 
 /* Green's --primary was oklch(0.55 0.16 150): outside sRGB, so the browser clipped it and
@@ -380,7 +387,10 @@ html[data-color="green"] {
   --link: oklch(0.50 0.13 150);
   --link-hover: oklch(0.42 0.11 150);
   --link-active: oklch(0.36 0.09 150);
-  --header-tint: oklch(0.968 0.012 150);
+  --header-tint: oklch(0.95 0.028 150);
+  /* (148): the desktop sidebar takes a subtle tint of the accent at its own lightness. */
+  --sidebar: oklch(0.968 0.012 150);
+  --sidebar-accent: oklch(0.935 0.03 150);
 }
 html.dark[data-color="green"] {
   --primary: oklch(0.72 0.15 150);
@@ -393,7 +403,9 @@ html.dark[data-color="green"] {
   --link: oklch(0.72 0.16 150);
   --link-hover: oklch(0.80 0.14 150);
   --link-active: oklch(0.86 0.11 150);
-  --header-tint: oklch(0.185 0.022 150);
+  --header-tint: oklch(0.205 0.035 150);
+  --sidebar: oklch(0.205 0.02 150);
+  --sidebar-accent: oklch(0.27 0.035 150);
 }
 
 html[data-color="violet"] {
@@ -413,7 +425,10 @@ html[data-color="violet"] {
   --link: oklch(0.50 0.16 300);
   --link-hover: oklch(0.42 0.17 300);
   --link-active: oklch(0.36 0.16 300);
-  --header-tint: oklch(0.968 0.012 300);
+  --header-tint: oklch(0.95 0.028 300);
+  /* (148): the desktop sidebar takes a subtle tint of the accent at its own lightness. */
+  --sidebar: oklch(0.968 0.012 300);
+  --sidebar-accent: oklch(0.935 0.03 300);
 }
 html.dark[data-color="violet"] {
   --primary: oklch(0.72 0.17 300);
@@ -427,7 +442,9 @@ html.dark[data-color="violet"] {
   --link: oklch(0.72 0.16 300);
   --link-hover: oklch(0.80 0.11 300);
   --link-active: oklch(0.86 0.08 300);
-  --header-tint: oklch(0.185 0.022 300);
+  --header-tint: oklch(0.205 0.035 300);
+  --sidebar: oklch(0.205 0.02 300);
+  --sidebar-accent: oklch(0.27 0.035 300);
 }
 
 /* Teal and Magenta, added in v0.10.0 (UX Designer Decisions (136)). Every chroma is
@@ -453,7 +470,10 @@ html[data-color="teal"] {
   --link: oklch(0.50 0.085 205);
   --link-hover: oklch(0.42 0.071 205);
   --link-active: oklch(0.36 0.061 205);
-  --header-tint: oklch(0.968 0.008 205);
+  --header-tint: oklch(0.95 0.02 205);
+  /* (148): the desktop sidebar takes a subtle tint of the accent at its own lightness. */
+  --sidebar: oklch(0.968 0.008 205);
+  --sidebar-accent: oklch(0.935 0.021 205);
 }
 html.dark[data-color="teal"] {
   --primary: oklch(0.72 0.122 205);
@@ -465,7 +485,9 @@ html.dark[data-color="teal"] {
   --link: oklch(0.72 0.122 205);
   --link-hover: oklch(0.80 0.136 205);
   --link-active: oklch(0.86 0.11 205);
-  --header-tint: oklch(0.185 0.015 205);
+  --header-tint: oklch(0.205 0.025 205);
+  --sidebar: oklch(0.205 0.014 205);
+  --sidebar-accent: oklch(0.27 0.025 205);
 }
 
 html[data-color="magenta"] {
@@ -483,7 +505,10 @@ html[data-color="magenta"] {
   --link: oklch(0.50 0.16 340);
   --link-hover: oklch(0.42 0.17 340);
   --link-active: oklch(0.36 0.156 340);
-  --header-tint: oklch(0.968 0.012 340);
+  --header-tint: oklch(0.95 0.028 340);
+  /* (148): the desktop sidebar takes a subtle tint of the accent at its own lightness. */
+  --sidebar: oklch(0.968 0.012 340);
+  --sidebar-accent: oklch(0.935 0.03 340);
 }
 html.dark[data-color="magenta"] {
   --primary: oklch(0.72 0.16 340);
@@ -495,7 +520,9 @@ html.dark[data-color="magenta"] {
   --link: oklch(0.72 0.16 340);
   --link-hover: oklch(0.80 0.14 340);
   --link-active: oklch(0.86 0.102 340);
-  --header-tint: oklch(0.185 0.022 340);
+  --header-tint: oklch(0.205 0.035 340);
+  --sidebar: oklch(0.205 0.02 340);
+  --sidebar-accent: oklch(0.27 0.035 340);
 }
 
 html[data-color="rose"] {
@@ -515,7 +542,10 @@ html[data-color="rose"] {
   --link: oklch(0.50 0.16 20);
   --link-hover: oklch(0.42 0.16 20);
   --link-active: oklch(0.36 0.14 20);
-  --header-tint: oklch(0.968 0.012 20);
+  --header-tint: oklch(0.95 0.028 20);
+  /* (148): the desktop sidebar takes a subtle tint of the accent at its own lightness. */
+  --sidebar: oklch(0.968 0.012 20);
+  --sidebar-accent: oklch(0.935 0.03 20);
 }
 html.dark[data-color="rose"] {
   --primary: oklch(0.72 0.18 20);
@@ -529,5 +559,7 @@ html.dark[data-color="rose"] {
   --link: oklch(0.72 0.16 20);
   --link-hover: oklch(0.80 0.11 20);
   --link-active: oklch(0.86 0.07 20);
-  --header-tint: oklch(0.185 0.022 20);
+  --header-tint: oklch(0.205 0.035 20);
+  --sidebar: oklch(0.205 0.02 20);
+  --sidebar-accent: oklch(0.27 0.035 20);
 }

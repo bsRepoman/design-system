@@ -2,8 +2,9 @@
 // a favicon with its sidebar mark again:
 //   favicon.svg           16px: the filled mark alone, its details cut through (BS 2026-12-09), switching
 //                          between the light and dark accent with the OS's colour scheme.
-//   apple-touch-icon.png  180px tile for a phone's home screen: the filled mark in the tinted
-//                          hollow tile (D2), in one theme (a PNG can't switch).
+//   apple-touch-icon.png  180px tile for a phone's home screen: the filled mark in the hollow
+//                          tile (D2), in one theme (a PNG can't switch). Default black: a true
+//                          black tile with the dark accent's mark and ring (UX (148)).
 //
 // Colours are read from app/globals.css (the accent's --primary and --primary-foreground, the
 // base --background) and converted from oklch to hex, because icon files can't read tokens and
@@ -11,7 +12,7 @@
 //
 // Run after `npm run package:build` (it imports dist/app-marks.js):
 //   node scripts/build-favicons.mjs --mark expenses --accent magenta --out ../../ExpenseSystem/web/public
-//   [--touch-theme light|dark]   default light
+//   [--touch-theme black|dark|light]   default black
 
 import { readFileSync, writeFileSync, mkdirSync } from "fs"
 import { join, resolve } from "path"
@@ -23,9 +24,9 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
   return acc
 }, []))
 const { mark, accent, out } = args
-const touchTheme = args["touch-theme"] ?? "light"
+const touchTheme = args["touch-theme"] ?? "black"
 if (!APP_MARK_NAMES.includes(mark) || !accent || !out) {
-  console.error(`Usage: --mark ${APP_MARK_NAMES.join("|")} --accent <name> --out <dir> [--touch-theme light|dark]`)
+  console.error(`Usage: --mark ${APP_MARK_NAMES.join("|")} --accent <name> --out <dir> [--touch-theme black|dark|light]`)
   process.exit(1)
 }
 
@@ -76,7 +77,9 @@ const dir = resolve(out)
 mkdirSync(dir, { recursive: true })
 
 writeFileSync(join(dir, "favicon.svg"), appMarkSvg(mark, { size: 16, style: "bare", light, dark }) + "\n")
-const touch = appMarkSvg(mark, { size: 180, light: touchTheme === "dark" ? dark : light })
+const touchColors = { light, dark, black: { ...dark, tint: "#000000" } }[touchTheme]
+if (!touchColors) { console.error(`--touch-theme must be black, dark or light`); process.exit(1) }
+const touch = appMarkSvg(mark, { size: 180, light: touchColors })
 await sharp(Buffer.from(touch)).png().toFile(join(dir, "apple-touch-icon.png"))
 
 console.log(`${mark} (${accent}): favicon.svg, apple-touch-icon.png (${touchTheme}) -> ${dir}`)

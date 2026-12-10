@@ -202,7 +202,8 @@ function DesktopNav({ brand, nav, footer = [], active, onNavigate }: ShellProps)
     </SidebarMenuItem>
   )
   return (
-    <Sidebar collapsible="icon">
+    // The sidebar is tinted under an accent (UX (148)), so its grey text takes the header's darker grey.
+    <Sidebar collapsible="icon" className="[--muted-foreground:var(--header-muted-foreground)]">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>

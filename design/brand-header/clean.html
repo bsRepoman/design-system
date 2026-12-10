@@ -154,7 +154,8 @@ svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-
   <div class="grp" data-g="mode"><span>Theme</span><button class="b on" data-v="dark">Dark</button><button class="b" data-v="light">Light</button></div>
   <div class="grp" data-g="app"><span>Logo</span></div>
   <div class="grp" data-g="acc"><span>Accent</span></div>
-  <div class="grp" data-g="side"><span>Desktop sidebar</span><button class="b on" data-v="none">None</button><button class="b" data-v="subtle">Subtle</button><button class="b" data-v="medium">Medium</button></div>
+  <div class="grp" data-g="str"><span>Phone header</span><button class="b" data-v="subtle">Subtle</button><button class="b on" data-v="medium">Medium</button></div>
+  <div class="grp" data-g="side"><span>Desktop sidebar</span><button class="b" data-v="none">None</button><button class="b on" data-v="subtle">Subtle</button><button class="b" data-v="medium">Medium</button></div>
 </div>
 
 <h2>Phone</h2>
@@ -270,7 +271,7 @@ const APPS = {
   exp:{name:'Expenses', acc:'magenta'}, cha:{name:'PBJ Chalet', acc:'green'},
   lego:{name:'LegoDB', acc:'blue'},
 };
-const st = {mode:'dark', str:'subtle', rule:'grey', acc:'magenta', logo:'D2', btn:'menu', app:'exp', side:'none'};
+const st = {mode:'dark', str:'medium', rule:'grey', acc:'magenta', logo:'D2', btn:'menu', app:'exp', side:'subtle'};
 /* MOCKED sidebar tint: [sidebar L, C, selected L, C]; lightness stays at today's sidebar. */
 const SIDE = {
   dark:{subtle:[.205,.02,.27,.035],medium:[.215,.035,.29,.05]},

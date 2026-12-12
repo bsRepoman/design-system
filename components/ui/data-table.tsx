@@ -136,7 +136,9 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
    *  by row, after Columns (the view's actions). The plain count is left to the page. A phone
    *  drops the two row labels unless `labels` is set, which puts each on its own line. */
   panel?: { start?: React.ReactNode; end?: React.ReactNode; labels?: boolean }
-  /** Told which rows survive the filters, so a page's headline can total what the table shows. */
+  /** Told which rows survive the filters, in the order the table shows them (sorted, then
+   *  grouped), so a page's headline can total what the table shows and a detail view can step
+   *  through it row by row (Expense System, UX Designer Decisions (154)). */
   onShownChange?: (rows: T[]) => void
   /** Phone rows only: a fixed width for the right-hand column ("6.75rem"), kept whether or not
    *  anything sits under the value, so the second line wraps at the same edge on every row. */
@@ -380,17 +382,6 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
       const want = prefs.pick[f.key]
       return !want?.length || want.includes(f.of(r))
     })), [rows, filters, prefs.pick])
-  // Reported only when the surviving rows actually differ: `kept` is rebuilt whenever a page
-  // passes a fresh `filters` array, and a page that stores what it is told would otherwise
-  // re-render, rebuild, and be told again, without end (measured in the showcase).
-  const reported = React.useRef<T[] | null>(null)
-  React.useEffect(() => {
-    const last = reported.current
-    if (last && last.length === kept.length && last.every((r, i) => r === kept[i])) return
-    reported.current = kept
-    onShownChange?.(kept)
-  }, [kept, onShownChange])
-
   const sortCol = cols.find((c) => c.key === prefs.sort.key && c.sort)
   const sorted = React.useMemo(() => {
     if (!sortCol?.sort) return kept
@@ -422,6 +413,19 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
       .sort((a, b) => (order ? order.indexOf(a) - order.indexOf(b) : a.localeCompare(b)) * dir)
       .map((label) => ({ label, rows: m.get(label)! }))
   }, [sorted, active, prefs.sort.dir])
+
+  // Reported in the order shown, and only when the rows or their order actually differ: the
+  // list is rebuilt whenever a page passes a fresh `filters` array, and a page that stores
+  // what it is told would otherwise re-render, rebuild, and be told again, without end
+  // (measured in the showcase).
+  const reported = React.useRef<T[] | null>(null)
+  React.useEffect(() => {
+    const shown = groups.flatMap((g) => g.rows)
+    const last = reported.current
+    if (last && last.length === shown.length && last.every((r, i) => r === shown[i])) return
+    reported.current = shown
+    onShownChange?.(shown)
+  }, [groups, onShownChange])
 
   // First click takes a column descending: every sortable column here is a date or a
   // figure, and the question is always "the biggest / most recent first".

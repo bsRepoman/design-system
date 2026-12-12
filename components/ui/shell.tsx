@@ -47,27 +47,51 @@ type ShellNavItem = {
    *  Consecutive items with the same `group` share one heading, and a separator closes the
    *  group. */
   group?: string
-  /** A count on the icon's top-right corner, such as expenses waiting for review (UX
-   *  Designer Decisions (94)). Hidden at 0 or unset; "99+" above 99. */
+  /** A count, such as expenses waiting for review (UX Designer Decisions (94)): an accent
+   *  pill at the row's right end in the expanded sidebar and the phone nav, on the icon's
+   *  top-right corner in the collapsed rail (161). Hidden at 0 or unset; "99+" above 99. */
   badge?: number
 }
 
-/** The item's icon with its `badge`, if any. Screen readers get the count after the label. */
+const count = (n: number) => n > 99 ? "99+" : n
+
+/** The item's icon. On a desktop its `badge` rides the icon only while the sidebar is collapsed
+ *  to the rail; expanded, the count is the row's `NavCount` (161). The phone nav has no rail,
+ *  so its icons carry none. Screen readers get the count after the label. */
 function NavIcon({ item, phone }: { item: ShellNavItem; phone?: boolean }) {
   const n = item.badge ?? 0
   return (
     <span className="relative inline-flex shrink-0">
       {phone ? <item.icon className="size-[22px]" strokeWidth={1.75} /> : <item.icon />}
-      {n > 0 && (
+      {n > 0 && !phone && (
         <span aria-hidden
-              className={cn("absolute flex items-center justify-center rounded-full bg-primary font-semibold leading-none",
-                            "text-primary-foreground tabular-nums ring-2",
-                            phone ? "ring-nav-sheet -top-2 -right-2.5 h-[18px] min-w-[18px] px-1 text-11"
-                                  : "ring-sidebar -top-1.5 -right-1.5 h-4 min-w-4 px-1 text-10")}>
-          {n > 99 ? "99+" : n}
+              className={cn("absolute hidden items-center justify-center rounded-full bg-primary font-semibold leading-none",
+                            "text-primary-foreground tabular-nums ring-2 group-data-[collapsible=icon]:flex",
+                            "ring-sidebar -top-1.5 -right-1.5 h-4 min-w-4 px-1 text-10")}>
+          {count(n)}
         </span>
       )}
     </span>
+  )
+}
+
+/** The `badge` as an accent pill at the row's right end (UX Designer Decisions (161)): the
+ *  expanded sidebar's SidebarMenuBadge, which hides itself in the rail, or the phone nav's. */
+function NavCount({ item, phone }: { item: ShellNavItem; phone?: boolean }) {
+  const n = item.badge ?? 0
+  if (n <= 0) return null
+  if (phone) {
+    return (
+      <span aria-hidden className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-sm font-semibold text-primary-foreground tabular-nums">
+        {count(n)}
+      </span>
+    )
+  }
+  return (
+    <SidebarMenuBadge aria-hidden
+                      className="rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground">
+      {count(n)}
+    </SidebarMenuBadge>
   )
 }
 /** The nav split into runs of consecutive items sharing a `group` (undefined for none). */
@@ -167,6 +191,7 @@ function DesktopNav({ brand, nav, footer = [], active, onNavigate }: ShellProps)
         <NavIcon item={i} />
         <span>{i.label}{badgeText(i)}</span>
       </SidebarMenuButton>
+      <NavCount item={i} />
       {i.soon && (
         <SidebarMenuBadge className="text-10 tracking-wide text-muted-foreground uppercase">soon</SidebarMenuBadge>
       )}
@@ -409,6 +434,7 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
                               i.soon && "text-muted-foreground", folds(i) && "pr-14")}>
           <NavIcon item={i} phone />
           <span className="flex-1">{i.label}{badgeText(i)}</span>
+          <NavCount item={i} phone />
           {i.soon && <span className="text-11 tracking-wider text-muted-foreground uppercase">soon</span>}
         </button>
         {folds(i) && (

@@ -47,7 +47,8 @@ function DialogOverlay({
  *
  * `fullScreen` is for a dialog that edits or shows one thing (UX Designer Decisions (98),
  * (108)): below 480px it fills the screen and drops the ×; at every width it is a column of
- * `DialogBar`, a scrolling `DialogBody` and a `DialogFooter` that stays put.
+ * `DialogBar`, a scrolling `DialogBody` and a `DialogFooter` that stays put. Its × is drawn as
+ * tall as the bar's 24px title and centred on that line (UX (175)); a lucide × fills half its box.
  */
 function DialogContent({
   className,
@@ -81,14 +82,14 @@ function DialogContent({
                 variant="ghost"
                 className={cn(
                   "absolute top-2 right-2 max-[479px]:size-11 max-[479px]:[&_svg:not([class*='size-'])]:size-6",
-                  fullScreen && "max-[479px]:hidden"
+                  fullScreen &&
+                    "top-2.5 right-2.5 size-10 max-[479px]:hidden [&_svg:not([class*='size-'])]:size-8"
                 )}
                 size="icon-sm"
               />
             }
           >
-            <XIcon
-            />
+            <XIcon strokeWidth={fullScreen ? 1.75 : 2} />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}

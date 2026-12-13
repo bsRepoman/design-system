@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { BellIcon, ChevronDownIcon, ChevronRightIcon, MenuIcon, Trash2Icon, XIcon } from "lucide-react"
+import { BellIcon, ChevronDownIcon, ChevronRightIcon, MenuIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -469,8 +469,8 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
                     className="gap-0 bg-nav-sheet p-0 text-sidebar-foreground data-[side=left]:w-[calc(100%-4.5rem)] data-[side=left]:max-w-none
                                data-[side=left]:border-sidebar-border data-[side=left]:sm:max-w-none">
         {/* (147): the brand row takes the header's tint; the sheet below stays neutral. No ×:
-            the strip and Escape close the nav, and the close button shows only on keyboard focus. */}
-        <div className="flex h-15 items-center gap-2.5 border-b border-sidebar-border bg-header-tint py-2 pr-2 pl-4
+            a tap anywhere on this row closes the nav (176), as do the strip and Escape. */}
+        <div className="relative flex h-15 items-center gap-2.5 border-b border-sidebar-border bg-header-tint py-2 pr-2 pl-4
                         [--muted-foreground:var(--header-muted-foreground)]">
           <span className={cn(TILE, "size-9 rounded-lg [--brand-tile-bg:color-mix(in_oklab,var(--primary)_14%,var(--header-tint))]")}>
             {brand.icon}
@@ -479,10 +479,8 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
             <SheetTitle className="truncate text-2xl font-semibold">{brand.name}</SheetTitle>
             {brand.sub && <div className="truncate text-13 text-muted-foreground">{brand.sub}</div>}
           </div>
-          <Button variant="ghost" size="icon" aria-label="Close navigation" onClick={() => onOpenChange(false)}
-                  className="sr-only shrink-0 focus-visible:not-sr-only focus-visible:size-11 [&_svg:not([class*='size-'])]:size-[22px]">
-            <XIcon />
-          </Button>
+          <button type="button" aria-label="Close navigation" onClick={() => onOpenChange(false)}
+                  className="absolute inset-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-foreground/10" />
         </div>
         <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <div className="p-2">

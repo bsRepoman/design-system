@@ -479,6 +479,25 @@ export default function Home() {
           </CardContent>
         </Card>
 
+        <Card className="mt-4">
+          <CardHeader>
+            <CardTitle>Buttons</CardTitle>
+            <CardDescription>
+              One solid button per screen. Accent outline is the main action repeated on each of
+              several equal cards, and only on a card.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center gap-3">
+            <Button>Solid</Button>
+            <Button variant="outline-primary">Accent outline</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Button variant="destructive">Delete</Button>
+            <Button variant="link">Link</Button>
+          </CardContent>
+        </Card>
+
         {/* Added 2026-09-09 with the four wrappers over primitives base-ui already
             shipped. The showcase demos what the package exports; a component that
             ships and is not shown here is one no consuming app discovers. */}

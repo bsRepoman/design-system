@@ -469,7 +469,7 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
                     className="gap-0 bg-nav-sheet p-0 text-sidebar-foreground data-[side=left]:w-[calc(100%-4.5rem)] data-[side=left]:max-w-none
                                data-[side=left]:border-sidebar-border data-[side=left]:sm:max-w-none">
         {/* (147): the brand row takes the header's tint; the sheet below stays neutral. No ×:
-            a tap anywhere on this row closes the nav (176), as do the strip and Escape. */}
+            a tap anywhere on this row closes the nav (177), as do the strip and Escape. */}
         <div className="relative flex h-15 items-center gap-2.5 border-b border-sidebar-border bg-header-tint py-2 pr-2 pl-4
                         [--muted-foreground:var(--header-muted-foreground)]">
           <span className={cn(TILE, "size-9 rounded-lg [--brand-tile-bg:color-mix(in_oklab,var(--primary)_14%,var(--header-tint))]")}>

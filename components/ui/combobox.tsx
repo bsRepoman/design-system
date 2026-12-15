@@ -60,10 +60,26 @@ type ComboboxProps = {
   id?: string
 }
 
+/** The desktop list at full height (max-h-72) with its search row and the popup's gap, in px. */
+const FULL_LIST = 288 + 36 + 16
+
 function Combobox(props: ComboboxProps) {
   const { label, options, value, placeholder = "Choose…", disabled, className, id, displayValue } = props
   const isPhone = useIsPhone()
   const [open, setOpen] = React.useState(false)
+  // Desktop: the side is chosen once, on opening, and held while the list filters, so the
+  // list never jumps as it shrinks or moves beside the field (UX Designer Decisions (193)).
+  // Below when the full list fits there or there's more room below; otherwise above.
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
+  const [side, setSide] = React.useState<"bottom" | "top">("bottom")
+  const openDesktop = (next: boolean) => {
+    const r = triggerRef.current?.getBoundingClientRect()
+    if (next && r) {
+      const below = window.innerHeight - r.bottom, above = r.top
+      setSide(below >= FULL_LIST || below >= above ? "bottom" : "top")
+    }
+    setOpen(next)
+  }
   // The search field takes focus on open, so a phone raises its keyboard at once.
   const inputRef = React.useRef<HTMLInputElement>(null)
   const selected = options.find((o) => o.value === value)
@@ -71,6 +87,7 @@ function Combobox(props: ComboboxProps) {
 
   const trigger = (
     <Button
+      ref={triggerRef}
       id={id}
       variant="outline"
       role="combobox"
@@ -111,9 +128,11 @@ function Combobox(props: ComboboxProps) {
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={openDesktop}>
       <PopoverTrigger render={trigger} />
-      <PopoverContent align="start" initialFocus={inputRef} className="w-(--anchor-width) min-w-64 p-0">
+      <PopoverContent align="start" side={side} initialFocus={inputRef}
+                      collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
+                      className="flex w-(--anchor-width) min-w-64 flex-col overflow-hidden p-0">
         <Picker {...props} onDone={close} inputRef={inputRef} />
       </PopoverContent>
     </Popover>
@@ -181,14 +200,14 @@ function Picker({ label, options, value, onValueChange, searchPlaceholder = "Sea
       // heading by position (UX Designer Decisions (72)). An untitled group renders no
       // heading, so its rows (and the "Add …" row) stay flush.
       "[&_[cmdk-group-heading]+[cmdk-group-items]_[cmdk-item]]:pl-5",
-      phone && "min-h-0 flex-1")}>
+      "min-h-0 flex-1")}>
       <div className={cn("flex items-center gap-2 border-b border-border px-3", phone ? "mx-4 mb-2 h-11 rounded-lg border" : "h-9")}>
         <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
         <Command.Input ref={inputRef} value={query} onValueChange={setQuery} placeholder={searchPlaceholder}
                        className={cn("h-full w-full bg-transparent outline-none placeholder:text-muted-foreground",
                                      phone ? "text-16" : "text-sm")} />
       </div>
-      <Command.List className={cn("overflow-y-auto p-1", phone ? "min-h-0 flex-1 px-2 pb-6" : "max-h-72")}>
+      <Command.List className={cn("overflow-y-auto p-1", phone ? "min-h-0 flex-1 px-2 pb-6" : "min-h-0 max-h-72")}>
         {freeText && q && !exact && (
           <Command.Group heading="Use as typed" forceMount>
             <Command.Item value={`typed:${q}`} forceMount onSelect={() => pick(q)} className={rowCls}>

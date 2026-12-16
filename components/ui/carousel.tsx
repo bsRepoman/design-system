@@ -57,11 +57,12 @@ export function CarouselGutter({ side, disabled, onStep, label, className }: {
 
 /** A phone swipe on the element the returned ref is spread on: it follows the finger and commits
  *  past a third of the width or on a quick flick; at an end it stretches a little and springs
- *  back. A touch that starts on a control is left to the control; a vertical drag is a scroll. */
+ *  back. A touch that starts on a control is left to the control; a vertical drag is a scroll.
+ *  A callback ref, so it attaches whenever the element mounts: inside a dialog that is after
+ *  the dialog opens, and again for each item when the element is keyed per item. */
 export function useCarouselSwipe(on: boolean, can: { prev: boolean; next: boolean }, step: (d: 1 | -1) => void) {
-  const ref = React.useRef<HTMLDivElement>(null)
+  const [el, ref] = React.useState<HTMLDivElement | null>(null)
   React.useEffect(() => {
-    const el = ref.current
     if (!on || !el) return
     let x0: number | null = null, y0 = 0, dx = 0, t0 = 0, sideways = false
     const set = (x: number, anim: boolean) => {
@@ -107,6 +108,6 @@ export function useCarouselSwipe(on: boolean, can: { prev: boolean; next: boolea
       el.removeEventListener("pointerup", up)
       el.removeEventListener("pointercancel", up)
     }
-  }, [on, can.prev, can.next, step])
+  }, [on, el, can.prev, can.next, step])
   return ref
 }

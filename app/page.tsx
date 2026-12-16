@@ -51,6 +51,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { CarouselGutter, useCarouselKeys, useCarouselSwipe } from "@/components/ui/carousel"
 import {
   Select,
   SelectContent,
@@ -498,6 +499,8 @@ export default function Home() {
           </CardContent>
         </Card>
 
+        <CarouselCard />
+
         {/* Added 2026-09-09 with the four wrappers over primitives base-ui already
             shipped. The showcase demos what the package exports; a component that
             ships and is not shown here is one no consuming app discovers. */}
@@ -596,5 +599,35 @@ export default function Home() {
         </div>
       </SidebarInset>
     </SidebarProvider>
+  )
+}
+
+/** Carousel (UX Designer Decisions (154), (198)): gutters and ← → on a desktop, a swipe on a
+ *  phone; stops at the ends, no counter. */
+function CarouselCard() {
+  const items = ["Mon 12/14, 2:00 PM", "Sun 12/13, 2:00 PM", "Sat 12/12, 2:00 PM", "Fri 12/11, 2:00 PM"]
+  const [at, setAt] = React.useState(0)
+  const can = { prev: at > 0, next: at < items.length - 1 }
+  const step = React.useCallback((d: 1 | -1) => setAt((i) => Math.min(items.length - 1, Math.max(0, i + d))), [items.length])
+  const [focus, setFocus] = React.useState(false)
+  useCarouselKeys(focus, step)
+  const swipe = useCarouselSwipe(true, can, step)
+  return (
+    <Card className="mt-4">
+      <CardHeader>
+        <CardTitle>Carousel</CardTitle>
+        <CardDescription>
+          Stepping through a list from a detail view: gutters with a hover chevron (desktop), the
+          arrow keys while it has the pointer, a swipe on a phone. Stops at the ends; no counter.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="flex h-40 overflow-hidden rounded-lg border" onPointerEnter={() => setFocus(true)} onPointerLeave={() => setFocus(false)}>
+          <CarouselGutter side="prev" disabled={!can.prev} onStep={() => step(-1)} label="Previous run" />
+          <div ref={swipe} className="flex flex-1 touch-pan-y items-center justify-center text-sm">{items[at]}</div>
+          <CarouselGutter side="next" disabled={!can.next} onStep={() => step(1)} label="Next run" />
+        </div>
+      </CardContent>
+    </Card>
   )
 }

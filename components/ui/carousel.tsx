@@ -34,8 +34,10 @@ export function useCarouselKeys(on: boolean, step: (d: 1 | -1) => void) {
   }, [on, step])
 }
 
-/** A desktop gutter: the full height below the header, a chevron that fades in on hover. Inert,
- *  and blank, at the end of the list. Hidden on a phone, where the swipe steps. */
+/** A desktop gutter: 44px, the full height below the header, no line and no tint until hover,
+ *  then a fill and the chevron (UX (202)). Inert, and blank, at the end of the list. Hidden on a
+ *  phone, where the swipe steps. Start the content 8px past it (`md:pl-2`), so the fill never
+ *  touches the text. */
 export function CarouselGutter({ side, disabled, onStep, label, className }: {
   side: "prev" | "next"; disabled: boolean; onStep: () => void; label?: string; className?: string
 }) {
@@ -43,11 +45,12 @@ export function CarouselGutter({ side, disabled, onStep, label, className }: {
   return (
     <button type="button" aria-label={label ?? (side === "prev" ? "Previous" : "Next")} disabled={disabled}
             onClick={onStep} data-slot="carousel-gutter"
-            className={cn("group/gutter relative hidden w-16 shrink-0 cursor-pointer text-muted-foreground outline-none transition-colors md:block",
-                          "enabled:hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default",
-                          side === "prev" ? "border-r border-border" : "border-l border-border", className)}>
-      <Icon strokeWidth={1.75}
-            className={cn("absolute top-1/2 left-1/2 size-7 -translate-1/2 opacity-0 transition-[opacity,translate] duration-150",
+            className={cn("group/gutter relative hidden w-11 shrink-0 cursor-pointer text-muted-foreground outline-none transition-colors duration-150 md:block",
+                          // A step off a tinted panel beside it; dark needs more to match light's contrast.
+                          "enabled:hover:bg-foreground/[0.07] dark:enabled:hover:bg-foreground/[0.12] enabled:hover:text-foreground",
+                          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default", className)}>
+      <Icon strokeWidth={2}
+            className={cn("absolute top-1/2 left-1/2 size-6 -translate-1/2 opacity-0 transition-[opacity,translate] duration-150",
                           "group-enabled/gutter:group-hover/gutter:opacity-90 group-enabled/gutter:group-focus-visible/gutter:opacity-90",
                           side === "prev" ? "group-enabled/gutter:group-hover/gutter:-translate-x-[calc(50%+2px)]"
                                           : "group-enabled/gutter:group-hover/gutter:-translate-x-[calc(50%-2px)]")} />

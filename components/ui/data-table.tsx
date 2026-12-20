@@ -586,8 +586,10 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
                    valueWidth={phoneValueWidth} />
       ) : (
       /* No row lines, a quiet rule under the shaded header and over the totals, and no
-         hover on the header: the package's table defaults (BS, 2026-09-18). */
-      <Table>
+         hover on the header: the package's table defaults (BS, 2026-09-18). The outer columns
+         sit at the card's 16px inset, in line with the title, the controls and the phone rows
+         (BS, 2026-12-19); between columns the cells keep their 8px. */
+      <Table className="[&>*>tr>*:first-child]:pl-4 [&>*>tr>*:last-child]:pr-4">
         <TableHeader>
           <TableRow>
             {shown.map((c) => {

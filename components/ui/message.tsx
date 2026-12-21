@@ -52,7 +52,8 @@ function Message({ tone = "info", icon, actions, onClick, className, children }:
           <ChevronRightIcon className={cn("size-4 shrink-0", tone === "action" ? "text-primary" : "text-muted-foreground")} />
         </button>
       ) : (
-        <div className="flex gap-2">{mark}<div className="min-w-0">{children}</div></div>
+        // The words fill the row, so a button inside them can sit at the right edge (UX (215)).
+        <div className="flex gap-2">{mark}<div className="min-w-0 flex-1">{children}</div></div>
       )}
       {actions && <div className={cn("flex flex-wrap gap-2", onClick ? "px-4 pb-3 pl-11" : mark ? "pl-6" : "")}>{actions}</div>}
     </div>

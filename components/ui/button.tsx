@@ -15,8 +15,10 @@ const buttonVariants = cva(
         // compete (UX Designer Decisions (179)). On a card only: its words are near 4.5:1 there.
         "outline-primary":
           "border-primary bg-card text-primary hover:border-primary-hover hover:bg-primary-hover hover:text-primary-foreground",
+        // A solid grey with no outline, where an outline button among inputs would read as one more
+        // field: it shares their border, fill and corners (UX Designer Decisions (231)).
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-button-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--button-secondary),var(--foreground)_5%)] aria-expanded:bg-button-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:

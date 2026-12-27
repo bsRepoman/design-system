@@ -11,6 +11,7 @@ import {
   Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
 import { useIsPhone } from "@/hooks/use-phone"
+import { cn } from "@/lib/utils"
 
 /**
  * The data table every app uses, promoted from PBJ Chalet (UX Designer Decisions (49)): sort,
@@ -52,6 +53,13 @@ export type Col<T> = {
   key: string
   label: string
   align?: "right"
+  /** Drawn as the desktop heading in place of the label, for a column narrower than its own
+   *  name. The label still names it to a screen reader, on hover and in the Columns menu. */
+  icon?: React.ReactNode
+  /** Gives up width before the table scrolls sideways: its text shortens with "…", down to
+   *  176px (UX Designer Decisions (232)). For one long text column; the cell sets its own
+   *  `title` if the full text should show on hover. */
+  flex?: boolean
   pinned?: boolean          // identity: a row identifying nothing is meaningless
   offByDefault?: boolean
   /** Sortable when present. Returns the value to order by, which is often not what the
@@ -594,12 +602,15 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
           <TableRow>
             {shown.map((c) => {
               const on = prefs.sort.key === c.key
+              const heading = c.icon
+                ? <span title={c.label} className="inline-flex align-middle [&_svg]:size-4">{c.icon}<span className="sr-only">{c.label}</span></span>
+                : c.label
               return (
                 <TableHead key={c.key} aria-sort={
                   !c.sort ? undefined : on
                     ? (prefs.sort.dir === "asc" ? "ascending" : "descending")
                     : "none"}
-                  className={c.align === "right" ? "text-right" : undefined}>
+                  className={cn(c.align === "right" && "text-right", c.flex && "min-w-44")}>
                   {/* A column-header sort affordance, not a Button: it inherits the
                       header cell's type and alignment, and Button's height, padding and
                       hover fill would break the header row. */}
@@ -608,12 +619,12 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
                             className={`group inline-flex cursor-pointer items-center gap-1
                                         ${c.align === "right" ? "flex-row-reverse" : ""}
                                         ${on ? "text-foreground" : "hover:text-foreground"}`}>
-                      {c.label}
+                      {heading}
                       {/* The inactive arrow only appears on hover: nine permanent arrows
                           would say nothing about which column is actually sorted. */}
                       <SortMark on={on} dir={prefs.sort.dir} />
                     </button>
-                  ) : c.label}
+                  ) : heading}
                 </TableHead>
               )
             })}
@@ -660,8 +671,11 @@ export function DataTable<T>({ rows, cols, groupings, filters = [], defaultSort,
                     // Top-aligned, so a cell with a second line (a delta under a value) keeps
                     // its first line level with the rest of the row (BS, 2026-09-19).
                     <TableCell key={c.key}
-                               className={`align-top tabular-nums ${c.align === "right" ? "text-right" : ""}`}>
-                      {c.render(r)}
+                               className={cn("align-top tabular-nums", c.align === "right" && "text-right",
+                                             // No width of its own, so the other columns are served
+                                             // first; the heading keeps the floor.
+                                             c.flex && "w-[28%] max-w-0")}>
+                      {c.flex ? <div className="truncate">{c.render(r)}</div> : c.render(r)}
                     </TableCell>
                   ))}
                 </TableRow>

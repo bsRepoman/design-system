@@ -43,9 +43,9 @@ type ShellNavItem = {
    *  `onToggle`, children always show. */
   expanded?: boolean
   onToggle?: () => void
-  /** Desktop only: the children can be reordered (UX Designer Decisions (236)). Called with
-   *  every child key in the new order; the app shows it at once and saves it. The phone nav
-   *  shows the order only. */
+  /** The children can be reordered (UX Designer Decisions (236)): dragged with a pointer, held
+   *  then dragged with a finger in the phone nav. Called with every child key in the new order;
+   *  the app shows it at once and saves it. */
   onReorder?: (keys: string[]) => void
   /** A heading the item sits under, such as "Entities" (UX Designer Decisions (101)).
    *  Consecutive items with the same `group` share one heading, and a separator closes the
@@ -182,11 +182,16 @@ function Shell(props: ShellProps) {
 
 type Drag = { key: string; from: number; to: number; dy: number; step: number }
 
-/** An item's children on a desktop. With `onReorder` (UX Designer Decisions (236)) the whole row
- *  drags within its own list, a grip on hover says so, and Alt+Up / Alt+Down move the focused
- *  row. Pointer events rather than HTML drag, so the row follows the pointer and the rest make
- *  room. A finger scrolls the nav instead. */
-function SubRows({ item, active, go }: { item: ShellNavItem; active: string; go: (k: string) => void }) {
+/** How long a finger holds a row before it lifts, and how far it may stray before that and
+ *  still be holding rather than scrolling. */
+const HOLD_MS = 450
+const HOLD_SLOP = 10
+
+/** Reordering an item's children, for the sidebar and the phone nav (UX Designer Decisions
+ *  (236)). A mouse drags the whole row at once; a finger holds it first, so a tap still opens it
+ *  and a swipe still scrolls. Alt+Up / Alt+Down move the focused row. Pointer and touch events
+ *  rather than HTML drag, so the row follows and the rest make room. */
+function useReorder(item: ShellNavItem) {
   const { onReorder } = item
   const rows = item.children ?? []
   const keys = rows.map((c) => c.key)
@@ -196,7 +201,10 @@ function SubRows({ item, active, go }: { item: ShellNavItem; active: string; go:
   const list = React.useRef<HTMLUListElement>(null)
   const dragged = React.useRef(false)
   const refocus = React.useRef<string | null>(null)
+  /** Ends whatever is under way, dropping nothing. */
   const stop = React.useRef<(() => void) | null>(null)
+  /** The finger on a row: waiting to lift, then lifted. */
+  const touch = React.useRef<{ lifted: boolean; move: (e: TouchEvent) => void; end: (commit: boolean) => void } | null>(null)
   React.useEffect(() => () => stop.current?.(), [])
 
   const rowEls = () => [...(list.current?.querySelectorAll<HTMLElement>("[data-key]") ?? [])]
@@ -209,6 +217,30 @@ function SubRows({ item, active, go }: { item: ShellNavItem; active: string; go:
     rowEls().find((li) => li.dataset.key === key)?.querySelector("button")?.focus()
   })
 
+  // Safari decides at the first touch whether a page may stop a scroll, so these listen from the
+  // start and not passively, which React's own touch handlers can't.
+  React.useEffect(() => {
+    const el = list.current
+    if (!el) return
+    const onMove = (e: TouchEvent) => touch.current?.move(e)
+    const onEnd = (e: TouchEvent) => {
+      const t = touch.current
+      if (!t) return
+      // A lifted row's release is a drop, never a tap.
+      if (t.lifted && e.cancelable) e.preventDefault()
+      t.end(true)
+    }
+    const onCancel = () => touch.current?.end(false)
+    el.addEventListener("touchmove", onMove, { passive: false })
+    el.addEventListener("touchend", onEnd, { passive: false })
+    el.addEventListener("touchcancel", onCancel)
+    return () => {
+      el.removeEventListener("touchmove", onMove)
+      el.removeEventListener("touchend", onEnd)
+      el.removeEventListener("touchcancel", onCancel)
+    }
+  }, [])
+
   const move = (from: number, to: number) => {
     if (to === from || to < 0 || to >= keys.length) return false
     const next = [...keys]
@@ -218,32 +250,44 @@ function SubRows({ item, active, go }: { item: ShellNavItem; active: string; go:
     return true
   }
 
-  const start = (e: React.PointerEvent, from: number) => {
-    dragged.current = false
-    if (!movable || e.button !== 0 || e.pointerType === "touch") return
+  /** A drag from row `from`, starting at `y0`: `to(y)` follows, `drop` puts it where it is. */
+  const begin = (from: number, y0: number) => {
     const [a, b] = rowEls().map((li) => li.getBoundingClientRect().top)
-    const step = b - a, y0 = e.clientY
-    const scroller = list.current?.closest<HTMLElement>("[data-slot=sidebar-content]")
+    const step = b - a
+    const scroller = list.current?.closest<HTMLElement>("[data-slot=sidebar-content], nav")
     const s0 = scroller?.scrollTop ?? 0
     let now: Drag | null = null
+    return {
+      to: (y: number) => {
+        const raw = y - y0 + (scroller?.scrollTop ?? 0) - s0
+        const dy = Math.max(-from * step, Math.min((keys.length - 1 - from) * step, raw))
+        now = { key: keys[from], from, to: from + Math.round(dy / step), dy, step }
+        setDrag(now)
+      },
+      drop: () => { if (now) move(now.from, now.to) },
+    }
+  }
+
+  const onPointerDown = (e: React.PointerEvent, from: number) => {
+    dragged.current = false
+    if (!movable || e.button !== 0 || e.pointerType === "touch") return
+    const y0 = e.clientY, d = begin(from, y0)
+    let going = false
     const onMove = (ev: PointerEvent) => {
-      const raw = ev.clientY - y0 + (scroller?.scrollTop ?? 0) - s0
-      if (!now && Math.abs(raw) < 4) return
-      dragged.current = true
-      const dy = Math.max(-from * step, Math.min((keys.length - 1 - from) * step, raw))
-      now = { key: keys[from], from, to: from + Math.round(dy / step), dy, step }
-      setDrag(now)
+      if (!going && Math.abs(ev.clientY - y0) < 4) return
+      going = dragged.current = true
+      d.to(ev.clientY)
     }
     const end = (commit: boolean) => {
       stop.current?.()
-      if (commit && now) move(now.from, now.to)
+      if (commit) d.drop()
       setDrag(null)
       // The drag's own click comes right after this; the next one is a real one.
       if (commit) setTimeout(() => { dragged.current = false }, 0)
     }
     const onUp = () => end(true), onCancel = () => end(false)
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.key !== "Escape" || !now) return
+      if (ev.key !== "Escape" || !going) return
       ev.preventDefault()
       ev.stopPropagation()
       end(false)
@@ -261,6 +305,39 @@ function SubRows({ item, active, go }: { item: ShellNavItem; active: string; go:
     window.addEventListener("keydown", onKey, true)
   }
 
+  const onTouchStart = (e: React.TouchEvent, from: number) => {
+    // A second finger is a pinch, not a hold.
+    if (touch.current || e.touches.length > 1) { touch.current?.end(false); return }
+    if (!movable) return
+    const { clientX: x0, clientY: y0 } = e.touches[0], t0 = e.timeStamp
+    let d: ReturnType<typeof begin> | null = null
+    const lift = () => {
+      if (!touch.current || d) return
+      touch.current.lifted = true
+      d = begin(from, y0)
+      d.to(y0)
+    }
+    const timer = setTimeout(lift, HOLD_MS)
+    stop.current = () => { clearTimeout(timer); touch.current = null; stop.current = null }
+    touch.current = {
+      lifted: false,
+      move: (ev) => {
+        const p = ev.touches[0]
+        // On a busy page the timer runs late; the finger's own clock says it held long enough.
+        if (ev.timeStamp - t0 >= HOLD_MS) lift()
+        if (d) {
+          if (ev.cancelable) ev.preventDefault()
+          d.to(p.clientY)
+        } else if (Math.hypot(p.clientX - x0, p.clientY - y0) > HOLD_SLOP) stop.current?.()
+      },
+      end: (commit) => {
+        stop.current?.()
+        if (commit) d?.drop()
+        setDrag(null)
+      },
+    }
+  }
+
   const shift = (n: number) => {
     if (!drag) return undefined
     if (n === drag.from) return `translateY(${drag.dy}px)`
@@ -269,26 +346,48 @@ function SubRows({ item, active, go }: { item: ShellNavItem; active: string; go:
     return "translateY(0)"
   }
 
+  return {
+    rows, movable, drag, list,
+    /** For the row's <li>. */
+    rowProps: (key: string, n: number) => ({
+      "data-key": key,
+      style: { transform: shift(n) },
+      onPointerDown: (e: React.PointerEvent) => onPointerDown(e, n),
+      onTouchStart: (e: React.TouchEvent) => onTouchStart(e, n),
+      // Android's own long-press menu; iOS has none on a row that can't be selected.
+      onContextMenu: (e: React.MouseEvent) => { if (touch.current) e.preventDefault() },
+      className: cn(movable && "select-none [-webkit-touch-callout:none]",
+                    drag && drag.key !== key && "transition-transform duration-150 motion-reduce:transition-none",
+                    drag?.key === key && "relative z-10"),
+    }),
+    /** For the row's button. */
+    buttonProps: (key: string, n: number, open: () => void) => ({
+      "aria-keyshortcuts": movable ? "Alt+ArrowUp Alt+ArrowDown" : undefined,
+      onClick: () => { if (dragged.current) dragged.current = false; else open() },
+      onKeyDown: (e: React.KeyboardEvent) => {
+        const by = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0
+        if (!movable || !e.altKey || !by) return
+        e.preventDefault()
+        if (move(n, n + by)) refocus.current = key
+      },
+    }),
+    announce: movable && <span aria-live="polite" className="sr-only">{said}</span>,
+  }
+}
+
+/** An item's children in the sidebar. A grip on hover says the row drags. */
+function SubRows({ item, active, go }: { item: ShellNavItem; active: string; go: (k: string) => void }) {
+  const { rows, movable, drag, list, rowProps, buttonProps, announce } = useReorder(item)
   return (
     <>
       <SidebarMenuSub ref={list} className={cn(drag && "select-none [&_*]:cursor-grabbing")}>
         {rows.map((c, n) => {
           const lifted = drag?.key === c.key
           return (
-            <SidebarMenuSubItem key={c.key} data-key={c.key} style={{ transform: shift(n) }}
-                                onPointerDown={(e) => start(e, n)}
-                                className={cn(drag && !lifted && "transition-transform duration-150 motion-reduce:transition-none",
-                                              lifted && "z-10")}>
+            <SidebarMenuSubItem key={c.key} {...rowProps(c.key, n)}>
               <SidebarMenuSubButton render={<button type="button" />} isActive={c.key === active}
                                     aria-current={c.key === active ? "page" : undefined}
-                                    aria-keyshortcuts={movable ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
-                                    onClick={() => { if (dragged.current) dragged.current = false; else go(c.key) }}
-                                    onKeyDown={(e: React.KeyboardEvent) => {
-                                      const by = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0
-                                      if (!movable || !e.altKey || !by) return
-                                      e.preventDefault()
-                                      if (move(n, n + by)) refocus.current = c.key
-                                    }}
+                                    {...buttonProps(c.key, n, () => go(c.key))}
                                     className={cn("w-full text-left", movable && "pr-7", drag && !lifted && "hover:bg-transparent",
                                                   lifted && "bg-sidebar-accent text-sidebar-accent-foreground shadow-md ring-1 ring-sidebar-border")}>
                 <span>{c.label}</span>
@@ -305,7 +404,35 @@ function SubRows({ item, active, go }: { item: ShellNavItem; active: string; go:
           )
         })}
       </SidebarMenuSub>
-      {movable && <span aria-live="polite" className="sr-only">{said}</span>}
+      {announce}
+    </>
+  )
+}
+
+/** An item's children in the phone nav. No grip: holding a row lifts it. */
+function PhoneSubRows({ item, active, go }: { item: ShellNavItem; active: string; go: (k: string) => void }) {
+  const { rows, drag, list, rowProps, buttonProps, announce } = useReorder(item)
+  return (
+    <>
+      <ul ref={list} className="flex flex-col gap-0.5 pt-0.5">
+        {rows.map((c, n) => {
+          const lifted = drag?.key === c.key
+          return (
+            <li key={c.key} {...rowProps(c.key, n)}>
+              <button type="button" aria-current={c.key === active ? "page" : undefined}
+                      {...buttonProps(c.key, n, () => go(c.key))}
+                      className={cn("flex h-11 w-full items-center rounded-lg pr-3.5 pl-[3.25rem] text-left text-base",
+                                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                    c.key === active ? "bg-nav-sheet-accent font-semibold" : "text-muted-foreground",
+                                    c.key !== active && !drag && "hover:bg-nav-sheet-accent/60",
+                                    lifted && "bg-nav-sheet-accent text-sidebar-foreground shadow-lg ring-1 ring-sidebar-border")}>
+                <span className="truncate">{c.label}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      {announce}
     </>
   )
 }
@@ -562,18 +689,7 @@ function PhoneNav({ brand, nav, footer = [], active, onNavigate, open, onOpenCha
         )}
       </div>
       {shows(i) && (
-        <ul className="flex flex-col gap-0.5 pt-0.5">
-          {(i.children ?? []).map((c) => (
-            <li key={c.key}>
-              <button type="button" aria-current={c.key === active ? "page" : undefined} onClick={() => go(c.key)}
-                      className={cn("flex h-11 w-full items-center rounded-lg pr-3.5 pl-[3.25rem] text-left text-base",
-                                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                                    c.key === active ? "bg-nav-sheet-accent font-semibold" : "text-muted-foreground hover:bg-nav-sheet-accent/60")}>
-                <span className="truncate">{c.label}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <PhoneSubRows item={i} active={active} go={go} />
       )}
     </li>
   )

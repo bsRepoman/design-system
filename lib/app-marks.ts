@@ -93,8 +93,9 @@ export function appMarkMarkup(name: AppMarkName, variant: AppMarkVariant, opts: 
 
 /* ---- the tile ---------------------------------------------------------------------------- */
 
-/** "bare": no tile, the filled mark alone with its details cut through (the tab favicon, UX (146), BS 2026-12-09). */
-export type AppMarkTileStyle = "tinted" | "solid" | "bare"
+/** "bare": no tile, the filled mark alone with its details cut through (the tab favicon, UX (146), BS 2026-12-09).
+ *  "touch": a phone's home-screen icon, a full square with no border and the filled mark at 72% (the phone rounds the corners; BS 2026-12-28). */
+export type AppMarkTileStyle = "tinted" | "solid" | "bare" | "touch"
 
 /** The tile a size uses: A2 (solid, outline) at 16px and under, D2 (tinted, filled) above. */
 export const tileStyleFor = (size: number): AppMarkTileStyle => (size <= 16 ? "solid" : "tinted")
@@ -108,6 +109,10 @@ export function appMarkTile(size: number, style: AppMarkTileStyle = tileStyleFor
   if (style === "bare") {
     // Edge to edge; the cut-outs are 1.3px at 16px so the $ survives, growing with the icon.
     return { style, radius: 0, border: 0, scale: 1, variant: "filled" as AppMarkVariant, strokePx: Math.max(1.3, size * 0.08) }
+  }
+  if (style === "touch") {
+    // The line keeps the tinted tile's weight at 180px, grown with the mark (64% to 72%).
+    return { style, radius: 0, border: 0, scale: 0.72, variant: "filled" as AppMarkVariant, strokePx: size * 0.028125 }
   }
   const base = style === "solid" ? 2 : 1.5
   const strokePx = size <= 16 ? Math.max(1.25, base * 0.8) : Math.max(base, (base * size / 36) * 0.6)
@@ -155,7 +160,7 @@ export function appMarkSvg(name: AppMarkName, opts: {
   const rule = (c: AppMarkColors) => t.style === "solid"
     ? `.tile{fill:${c.accent}}.mark{color:${c.onAccent}}.k{stroke:${c.accent}}.kf{fill:${c.accent}}`
     : t.style === "bare" ? `.mark{color:${c.accent}}`
-    : `.tile{fill:${c.tint};stroke:${c.accent}}.mark{color:${c.accent}}.k{stroke:${c.tint}}.kf{fill:${c.tint}}`
+    : `.tile{fill:${c.tint}${t.border ? `;stroke:${c.accent}` : ""}}.mark{color:${c.accent}}.k{stroke:${c.tint}}.kf{fill:${c.tint}}`
   const css = rule(opts.light) + (opts.dark ? `@media (prefers-color-scheme:dark){${rule(opts.dark)}}` : "")
   const pos = `x="${((size - w) / 2).toFixed(2)}" y="${((size - h) / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" viewBox="${box.viewBox}" overflow="visible"`
   const markup = (clip: string) => appMarkMarkup(name, t.variant, { clipId: clip, strokeWidth: +sw.toFixed(3), small: size <= 16 })

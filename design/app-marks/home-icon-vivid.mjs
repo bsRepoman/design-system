@@ -1,7 +1,9 @@
 // Builds home-icon-vivid.html: today's phone home-screen icons beside vivid, ringless ones.
-// The marks come from the package (dist/app-marks.js) and "Today" is each app's shipped PNG.
+// The marks come from the package (dist/app-marks.js) and "Today" is each app's PNG as shipped
+// before the change, read from its git history.
 //   node design/app-marks/home-icon-vivid.mjs      (from shadcn-demo, after package:build)
-import { readFileSync, writeFileSync } from "fs"
+import { execFileSync } from "child_process"
+import { writeFileSync } from "fs"
 import { dirname, join } from "path"
 import { fileURLToPath } from "url"
 import { appMarkBox, appMarkMarkup, fitMark } from "../../dist/app-marks.js"
@@ -9,8 +11,8 @@ import { appMarkBox, appMarkMarkup, fitMark } from "../../dist/app-marks.js"
 const here = dirname(fileURLToPath(import.meta.url))
 const claude = join(here, "../../../..")
 const APPS = [
-  { mark: "expenses", label: "PBJ Expenses", repo: "ExpenseSystem", now: "#e579c4", vivid: "#ff56d2" },
-  { mark: "chalet", label: "PBJ Chalet", repo: "PBJChaletApp", now: "#53be70", vivid: "#02c55c" },
+  { mark: "expenses", label: "PBJ Expenses", repo: "ExpenseSystem", rev: "54dfc81", now: "#e579c4", vivid: "#ff56d2" },
+  { mark: "chalet", label: "PBJ Chalet", repo: "PBJChaletApp", rev: "e1ea8fd", now: "#53be70", vivid: "#02c55c" },
 ]
 const VARIANTS = [
   { key: "today", name: "Today", note: "Soft accent, ring, mark at 64%" },
@@ -20,7 +22,7 @@ const VARIANTS = [
 let n = 0
 function icon(app, v) {
   if (v.key === "today") {
-    const png = readFileSync(join(claude, app.repo, "web/public/apple-touch-icon.png")).toString("base64")
+    const png = execFileSync("git", ["-C", join(claude, app.repo), "show", `${app.rev}:web/public/apple-touch-icon.png`]).toString("base64")
     return `<img alt="" src="data:image/png;base64,${png}">`
   }
   const size = 180, { w, h } = fitMark(app.mark, size * v.scale), box = appMarkBox(app.mark)

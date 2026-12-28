@@ -227,15 +227,17 @@ export default function ReleaseShowcase() {
   const [active, setActive] = React.useState("expenses")
   const [adding, setAdding] = React.useState(false)
   const [long, setLong] = React.useState(false)
-  const titles: Record<string, string> = { expenses: "Expenses", "view:default": "Expenses", "view:supplies": "Expenses", spending: "Spending", recurring: "Recurring", lists: "Lists", settings: "Settings" }
+  const [views, setViews] = React.useState([
+    { key: "view:default", label: "Default view" }, { key: "view:supplies", label: "Supplies by category" },
+    { key: "view:travel", label: "Travel" },
+  ])
+  const titles: Record<string, string> = { expenses: "Expenses", "view:default": "Expenses", "view:supplies": "Expenses", "view:travel": "Expenses", spending: "Spending", recurring: "Recurring", lists: "Lists", settings: "Settings" }
   return (
     <Shell
       brand={{ icon: <AppMarkGlyph mark="expenses" />, name: "Expenses", sub: "Chalet · Innovations · Personal" }}
       nav={[
-        { key: "expenses", label: "Expenses", icon: ListIcon, children: [
-          { key: "view:default", label: "Default view" },
-          { key: "view:supplies", label: "Supplies by category", onDelete: () => toast.success("Deleted “Supplies by category”") },
-        ] },
+        { key: "expenses", label: "Expenses", icon: ListIcon, children: views, onReorder: (keys) =>
+          setViews(keys.map((k) => views.find((v) => v.key === k)!)) },
         { key: "spending", label: "Spending", icon: ChartColumnIcon, badge: 2 },
         { key: "recurring", label: "Recurring", icon: RepeatIcon },
         { key: "lists", label: "Lists", icon: TagsIcon },

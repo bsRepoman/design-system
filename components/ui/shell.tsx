@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { BellIcon, ChevronDownIcon, ChevronRightIcon, MenuIcon, Trash2Icon } from "lucide-react"
+import { BellIcon, ChevronDownIcon, ChevronRightIcon, GripVerticalIcon, MenuIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -43,6 +43,10 @@ type ShellNavItem = {
    *  `onToggle`, children always show. */
   expanded?: boolean
   onToggle?: () => void
+  /** Desktop only: the children can be reordered (UX Designer Decisions (236)). Called with
+   *  every child key in the new order; the app shows it at once and saves it. The phone nav
+   *  shows the order only. */
+  onReorder?: (keys: string[]) => void
   /** A heading the item sits under, such as "Entities" (UX Designer Decisions (101)).
    *  Consecutive items with the same `group` share one heading, and a separator closes the
    *  group. */
@@ -109,9 +113,9 @@ const shows = (i: ShellNavItem) => !!i.children?.length && (!i.onToggle || i.exp
 
 const badgeText = (i: ShellNavItem) => (i.badge ?? 0) > 0 ? <span className="sr-only"> ({i.badge})</span> : null
 
-/** A nested nav entry. `onDelete` adds a bin that appears on hover, on a desktop only: a
- *  phone has no hover, so a page offers delete in its own footer there. */
-type ShellNavChild = { key: string; label: string; onDelete?: () => void }
+/** A nested nav entry. Deleting or renaming one belongs to its own page, not the nav (UX
+ *  Designer Decisions (236)). */
+type ShellNavChild = { key: string; label: string }
 
 type ShellAction = {
   label: string
@@ -176,6 +180,136 @@ function Shell(props: ShellProps) {
 
 /* ---------------------------------------------------------------------------------- */
 
+type Drag = { key: string; from: number; to: number; dy: number; step: number }
+
+/** An item's children on a desktop. With `onReorder` (UX Designer Decisions (236)) the whole row
+ *  drags within its own list, a grip on hover says so, and Alt+Up / Alt+Down move the focused
+ *  row. Pointer events rather than HTML drag, so the row follows the pointer and the rest make
+ *  room. A finger scrolls the nav instead. */
+function SubRows({ item, active, go }: { item: ShellNavItem; active: string; go: (k: string) => void }) {
+  const { onReorder } = item
+  const rows = item.children ?? []
+  const keys = rows.map((c) => c.key)
+  const movable = !!onReorder && rows.length > 1
+  const [drag, setDrag] = React.useState<Drag | null>(null)
+  const [said, setSaid] = React.useState("")
+  const list = React.useRef<HTMLUListElement>(null)
+  const dragged = React.useRef(false)
+  const refocus = React.useRef<string | null>(null)
+  const stop = React.useRef<(() => void) | null>(null)
+  React.useEffect(() => () => stop.current?.(), [])
+
+  const rowEls = () => [...(list.current?.querySelectorAll<HTMLElement>("[data-key]") ?? [])]
+
+  // Moving a focused row in the page drops its focus; give it back.
+  React.useLayoutEffect(() => {
+    const key = refocus.current
+    if (!key) return
+    refocus.current = null
+    rowEls().find((li) => li.dataset.key === key)?.querySelector("button")?.focus()
+  })
+
+  const move = (from: number, to: number) => {
+    if (to === from || to < 0 || to >= keys.length) return false
+    const next = [...keys]
+    next.splice(to, 0, ...next.splice(from, 1))
+    onReorder?.(next)
+    setSaid(`${rows[from].label}, ${to + 1} of ${keys.length}`)
+    return true
+  }
+
+  const start = (e: React.PointerEvent, from: number) => {
+    dragged.current = false
+    if (!movable || e.button !== 0 || e.pointerType === "touch") return
+    const [a, b] = rowEls().map((li) => li.getBoundingClientRect().top)
+    const step = b - a, y0 = e.clientY
+    const scroller = list.current?.closest<HTMLElement>("[data-slot=sidebar-content]")
+    const s0 = scroller?.scrollTop ?? 0
+    let now: Drag | null = null
+    const onMove = (ev: PointerEvent) => {
+      const raw = ev.clientY - y0 + (scroller?.scrollTop ?? 0) - s0
+      if (!now && Math.abs(raw) < 4) return
+      dragged.current = true
+      const dy = Math.max(-from * step, Math.min((keys.length - 1 - from) * step, raw))
+      now = { key: keys[from], from, to: from + Math.round(dy / step), dy, step }
+      setDrag(now)
+    }
+    const end = (commit: boolean) => {
+      stop.current?.()
+      if (commit && now) move(now.from, now.to)
+      setDrag(null)
+      // The drag's own click comes right after this; the next one is a real one.
+      if (commit) setTimeout(() => { dragged.current = false }, 0)
+    }
+    const onUp = () => end(true), onCancel = () => end(false)
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key !== "Escape" || !now) return
+      ev.preventDefault()
+      ev.stopPropagation()
+      end(false)
+    }
+    stop.current = () => {
+      window.removeEventListener("pointermove", onMove)
+      window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointercancel", onCancel)
+      window.removeEventListener("keydown", onKey, true)
+      stop.current = null
+    }
+    window.addEventListener("pointermove", onMove)
+    window.addEventListener("pointerup", onUp)
+    window.addEventListener("pointercancel", onCancel)
+    window.addEventListener("keydown", onKey, true)
+  }
+
+  const shift = (n: number) => {
+    if (!drag) return undefined
+    if (n === drag.from) return `translateY(${drag.dy}px)`
+    if (n > drag.from && n <= drag.to) return `translateY(${-drag.step}px)`
+    if (n < drag.from && n >= drag.to) return `translateY(${drag.step}px)`
+    return "translateY(0)"
+  }
+
+  return (
+    <>
+      <SidebarMenuSub ref={list} className={cn(drag && "select-none [&_*]:cursor-grabbing")}>
+        {rows.map((c, n) => {
+          const lifted = drag?.key === c.key
+          return (
+            <SidebarMenuSubItem key={c.key} data-key={c.key} style={{ transform: shift(n) }}
+                                onPointerDown={(e) => start(e, n)}
+                                className={cn(drag && !lifted && "transition-transform duration-150 motion-reduce:transition-none",
+                                              lifted && "z-10")}>
+              <SidebarMenuSubButton render={<button type="button" />} isActive={c.key === active}
+                                    aria-current={c.key === active ? "page" : undefined}
+                                    aria-keyshortcuts={movable ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
+                                    onClick={() => { if (dragged.current) dragged.current = false; else go(c.key) }}
+                                    onKeyDown={(e: React.KeyboardEvent) => {
+                                      const by = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0
+                                      if (!movable || !e.altKey || !by) return
+                                      e.preventDefault()
+                                      if (move(n, n + by)) refocus.current = c.key
+                                    }}
+                                    className={cn("w-full text-left", movable && "pr-7", drag && !lifted && "hover:bg-transparent",
+                                                  lifted && "bg-sidebar-accent text-sidebar-accent-foreground shadow-md ring-1 ring-sidebar-border")}>
+                <span>{c.label}</span>
+              </SidebarMenuSubButton>
+              {movable && (
+                <span aria-hidden title={drag ? undefined : "Drag to reorder"}
+                      className={cn("absolute inset-y-0 right-0 flex w-7 cursor-grab items-center justify-center text-muted-foreground opacity-0",
+                                    !drag && "group-hover/menu-sub-item:opacity-100 group-has-[:focus-visible]/menu-sub-item:opacity-100",
+                                    lifted && "opacity-100")}>
+                  <GripVerticalIcon className="size-3.5" />
+                </span>
+              )}
+            </SidebarMenuSubItem>
+          )
+        })}
+      </SidebarMenuSub>
+      {movable && <span aria-live="polite" className="sr-only">{said}</span>}
+    </>
+  )
+}
+
 /** Separate from the frame because useSidebar() only resolves below SidebarProvider. */
 function DesktopNav({ brand, nav, footer = [], active, onNavigate }: ShellProps) {
   const { setOpenMobile, open } = useSidebar()
@@ -202,27 +336,7 @@ function DesktopNav({ brand, nav, footer = [], active, onNavigate }: ShellProps)
         </SidebarMenuAction>
       )}
       {shows(i) && (
-        <SidebarMenuSub>
-          {(i.children ?? []).map((c) => (
-            <SidebarMenuSubItem key={c.key}>
-              <SidebarMenuSubButton render={<button type="button" />} isActive={c.key === active}
-                                    aria-current={c.key === active ? "page" : undefined}
-                                    onClick={() => go(c.key)}
-                                    className={cn("w-full text-left", c.onDelete && "pr-7")}>
-                <span>{c.label}</span>
-              </SidebarMenuSubButton>
-              {c.onDelete && (
-                <button type="button" aria-label={`Delete ${c.label}`} onClick={c.onDelete}
-                        className="absolute top-1/2 right-1 flex size-5 -translate-y-1/2 items-center justify-center rounded-md
-                                   text-muted-foreground opacity-0 outline-hidden hover:text-destructive
-                                   focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring
-                                   group-hover/menu-sub-item:opacity-100 group-focus-within/menu-sub-item:opacity-100">
-                  <Trash2Icon className="size-3.5" />
-                </button>
-              )}
-            </SidebarMenuSubItem>
-          ))}
-        </SidebarMenuSub>
+        <SubRows item={i} active={active} go={go} />
       )}
     </SidebarMenuItem>
   )

@@ -15,6 +15,9 @@
 // Run after `npm run package:build` (it imports dist/app-marks.js):
 //   node scripts/build-favicons.mjs --mark expenses --accent magenta --out ../../ExpenseSystem/web/public
 //   [--touch-theme vivid|black|dark|light]   default vivid
+//   [--touch-lightness 0.6]   vivid only: the oklch lightness to use instead of the accent's.
+//                             Blue needs it: at the dark accent's .72 it is pastel even at full
+//                             chroma, so LegoDB's icon uses 0.6 (UX (238)).
 
 import { readFileSync, writeFileSync, mkdirSync } from "fs"
 import { join, resolve } from "path"
@@ -28,7 +31,12 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 const { mark, accent, out } = args
 const touchTheme = args["touch-theme"] ?? "vivid"
 if (!APP_MARK_NAMES.includes(mark) || !accent || !out) {
-  console.error(`Usage: --mark ${APP_MARK_NAMES.join("|")} --accent <name> --out <dir> [--touch-theme vivid|black|dark|light]`)
+  console.error(`Usage: --mark ${APP_MARK_NAMES.join("|")} --accent <name> --out <dir> [--touch-theme vivid|black|dark|light] [--touch-lightness 0-1]`)
+  process.exit(1)
+}
+const touchLightness = args["touch-lightness"] === undefined ? undefined : Number(args["touch-lightness"])
+if (touchLightness !== undefined && !(touchLightness > 0 && touchLightness < 1 && touchTheme === "vivid")) {
+  console.error("--touch-lightness must be between 0 and 1, and needs --touch-theme vivid")
   process.exit(1)
 }
 
@@ -66,8 +74,8 @@ function hex(lab) {
     return Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, "0")
   }).join("")
 }
-// The same lightness and hue at the most chroma sRGB holds. A grey accent has no hue, so it stays grey.
-function vivid([L, a, b]) {
+// The same hue at the most chroma sRGB holds, at the accent's lightness unless told otherwise. A grey accent has no hue, so it stays grey.
+function vivid([accentL, a, b], L = accentL) {
   const c = Math.hypot(a, b)
   if (c < 0.02) return [L, a, b]
   const at = (chroma) => [L, (a / c) * chroma, (b / c) * chroma]
@@ -87,7 +95,7 @@ function colors(theme) {
   const sel = theme === "dark" ? `html.dark[data-color="${accent}"]` : `html[data-color="${accent}"]`
   const primary = oklab(token(sel, "--primary"))
   const background = oklab(token(theme === "dark" ? ".dark" : ":root", "--background"))
-  return { accent: hex(primary), vivid: hex(vivid(primary)), onAccent: hex(oklab(token(sel, "--primary-foreground"))), tint: hex(mix(primary, background, 0.14)) }
+  return { accent: hex(primary), vivid: hex(vivid(primary, touchLightness)), onAccent: hex(oklab(token(sel, "--primary-foreground"))), tint: hex(mix(primary, background, 0.14)) }
 }
 
 const light = colors("light"), dark = colors("dark")

@@ -52,6 +52,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { CarouselGutter, useCarouselKeys, useCarouselSwipe } from "@/components/ui/carousel"
+import { SectionCard } from "@/components/ui/section-card"
 import {
   Select,
   SelectContent,
@@ -500,6 +501,20 @@ export default function Home() {
         </Card>
 
         <CarouselCard />
+
+        <Card className="mt-4">
+          <CardHeader>
+            <CardTitle>Section card</CardTitle>
+            <CardDescription>
+              A detail view&apos;s sections: the title inside the card with no line under it, one thing
+              at its right, and a closed one that opens from its title bar.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <SectionCard title="Payout" aside="Dec 9"><p className="text-sm">Owner payout, $3,125.36</p></SectionCard>
+            <SectionCard title="History" collapsible aside="2 entries"><p className="text-sm">Accepted, Dec 22</p></SectionCard>
+          </CardContent>
+        </Card>
 
         {/* Added 2026-09-09 with the four wrappers over primitives base-ui already
             shipped. The showcase demos what the package exports; a component that

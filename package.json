@@ -123,6 +123,11 @@
       "import": "./dist/radio-group.js",
       "require": "./dist/radio-group.cjs"
     },
+    "./section-card": {
+      "types": "./dist/section-card.d.ts",
+      "import": "./dist/section-card.js",
+      "require": "./dist/section-card.cjs"
+    },
     "./segmented-control": {
       "types": "./dist/segmented-control.d.ts",
       "import": "./dist/segmented-control.js",
